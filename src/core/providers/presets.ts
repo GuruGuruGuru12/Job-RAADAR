@@ -11,7 +11,7 @@ export const PROVIDER_PRESETS: ProviderPreset[] = [
     defaultModel: 'auto',
     needsKey: false,
     nativeWebSearch: false,
-    hint: 'Gateway local compatible con OpenAI en http://localhost:3001/v1. Modelo «auto» por defecto.',
+    hint: 'Gateway local compatible con OpenAI: http://localhost:3001/v1 si lo corres como servidor, o http://localhost:31415/v1 con la app de escritorio. Modelo «auto» por defecto.',
   },
   {
     id: 'openai',

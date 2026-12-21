@@ -102,7 +102,7 @@ describe('httpJson y utilidades HTTP', () => {
     });
     await assert.rejects(
       () => httpJson('http://localhost:3001/v1/models', { fetchImpl: nodeDown.fetchImpl }),
-      /fetch failed \(ECONNREFUSED\) — no hay ningún servidor escuchando.*FreeLLMAPI/,
+      /fetch failed \(ECONNREFUSED\) — no hay ningún servidor escuchando.*31415/,
     );
     const dns = fakeFetch(() => {
       throw new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } });
@@ -125,6 +125,7 @@ describe('catálogo de proveedores', () => {
     }
     const free = PROVIDER_PRESETS.find((p) => p.id === 'freellmapi');
     assert.equal(free?.defaultBaseUrl, 'http://localhost:3001/v1');
+    assert.match(free?.hint ?? '', /localhost:31415\/v1/);
     assert.equal(free?.defaultModel, 'auto');
     assert.equal(free?.needsKey, false);
     assert.equal(isProviderId('freellmapi'), true);

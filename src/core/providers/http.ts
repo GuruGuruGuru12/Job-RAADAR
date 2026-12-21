@@ -79,7 +79,7 @@ export async function httpJson(url: string, opts: HttpJsonOptions = {}): Promise
     const code = (e as { cause?: { code?: string } })?.cause?.code;
     if (!reason && code) msg += ` (${code})`;
     if (!reason && code === 'ECONNREFUSED' && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(url)) {
-      msg += ' — no hay ningún servidor escuchando en esa dirección; ¿está iniciado el servidor local (p. ej. FreeLLMAPI)?';
+      msg += ' — no hay ningún servidor escuchando en esa dirección; ¿está iniciado el servidor local? (FreeLLMAPI de escritorio usa el puerto 31415).';
     }
     throw new Error(`No se pudo conectar con ${hostOf(url)}: ${msg}`);
   } finally {

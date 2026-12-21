@@ -1,0 +1,100 @@
+{
+ "idOferta": 6162927,
+ "slug": "6162927-tens-oncologia-programa-de-verano",
+ "idEmpresa": 2992,
+ "idCompany": 1731,
+ "ofertaConfidencial": true,
+ "nombreCargo": "TENS - ONCOLOGÍA PROGRAMA DE VERANO",
+ "nombreTipoCargo": "Técnico",
+ "descripcionOferta": "<p>Importante institución privada de salud en Santiago se encuentra en búsqueda de <strong>Técnicos en Enfermería de Nivel Superior (TENS)</strong> con experiencia en atención de pacientes oncológicos, tanto en unidades de hospitalización como en atención ambulatoria, para incorporarse a su equipo de trabajo durante el <strong>Programa de Verano</strong>.</p><p>Se requiere disponibilidad para realizar reemplazos en modalidad de cuarto turno (largo día, largo noche y dos días libres) y en jornada diurna rotativa para el Centro Médico Oncológico.</p><p><strong>Funciones principales:</strong></p><ul><li><p>Brindar cuidados básicos de enfermería a pacientes oncológicos, tanto hospitalizados como ambulatorios, resguardando su seguridad, bienestar y confort.</p></li><li><p>Realizar higiene, aseo y asistencia en las necesidades básicas de los pacientes, según corresponda al servicio.</p></li><li><p>Controlar y registrar signos vitales, informando oportunamente cualquier alteración al profesional de enfermería.</p></li><li><p>Colaborar en procedimientos de enfermería y en la atención integral de los pacientes, de acuerdo con las indicaciones y protocolos institucionales.</p></li><li><p>Apoyar en la movilización, cambios de posición y prevención de lesiones por presión en pacientes hospitalizados.</p></li><li><p>Preparar a los pacientes para procedimientos y exámenes, colaborando en su traslado cuando corresponda.</p></li><li><p>Apoyar en la atención y preparación de pacientes para tratamientos y procedimientos ambulatorios.</p></li><li><p>Mantener el orden y la disponibilidad de insumos y materiales necesarios para la atención.</p></li><li><p>Cumplir con las normas de prevención y control de infecciones, asepsia y seguridad del paciente.</p></li></ul><p></p><p><strong>Beneficios:</strong></p><ul><li><p>Contrato directo con la institución.</p></li><li><p>Buses de acercamiento.</p></li><li><p>Uniforme.</p></li><li><p>Casino de alimentación.</p></li></ul>",
+ "cantidadVacantes": 1,
+ "nombreEmpresaFantasia": "Empresa Confidencial",
+ "categorias": [],
+ "nombreArea": "Otra Área",
+ "tiempoContrato": null,
+ "nombreJornada": "En terreno",
+ "mostrarSueldo": false,
+ "nombreMoneda": "Pesos Chilenos",
+ "sueldo": 0,
+ "nombreOperadorExperiencia": "Desde",
+ "aniosExperiencia": 1,
+ "nombreNivelAcademico": "Técnico profesional superior",
+ "nombreSituacionAcademica": "Graduado",
+ "requisitosMinimos": "<p><strong>Requisitos:</strong></p><ul><li><p>Título de Técnico en Enfermería de Nivel Superior (TENS).</p></li><li><p>Inscripción vigente en la Superintendencia de Salud (SIS).</p></li><li><p>Experiencia en atención de pacientes en unidades de Oncología.</p></li><li><p>Disponibilidad para realizar reemplazos durante el Programa de Verano.</p></li><li><p>Carnet de vacunación contra Hepatitis B al día.</p></li></ul><p></p><p>Si tienes experiencia en atención de pacientes hospitalizados oncológicos y buscas nuevos desafíos profesionales, te invitamos a postular y formar parte de un equipo profesional y de alta exigencia.</p>",
+ "preguntas": [
+  {
+   "idPregunta": 10460952,
+   "orden": 1,
+   "pregunta": "Indique expectativa de renta líquida mensual",
+   "tipoPregunta": "NUMERO",
+   "alternativasPregunta": []
+  },
+  {
+   "idPregunta": 10460953,
+   "orden": 2,
+   "pregunta": "Indique años de experiencia con paciente oncológico ",
+   "tipoPregunta": "NUMERO",
+   "alternativasPregunta": []
+  },
+  {
+   "idPregunta": 10460954,
+   "orden": 3,
+   "pregunta": "¿Cuenta con disponibilidad para realizar reemplazo durante el programa de verano?",
+   "tipoPregunta": "TEXTO",
+   "alternativasPregunta": []
+  },
+  {
+   "idPregunta": 10460955,
+   "orden": 4,
+   "pregunta": "Indique título y año de titulación",
+   "tipoPregunta": "TEXTO",
+   "alternativasPregunta": []
+  }
+ ],
+ "ofertaInclusiva": false,
+ "fechaPublicacion": "17/12/2026",
+ "fechaExpiracion": "15/02/2027",
+ "fechaPublicacionFormatoIngles": "2026-12-17",
+ "fechaExpiracionFormatoIngles": "2027-02-15",
+ "urlLogo": "https://staticcdn.trabajando.cl/logo_tbj/logo_generico_azul.jpg",
+ "finalizaEn": "Finaliza en 57 días",
+ "publicadoHace": "Publicada hace 3 días por",
+ "carreras": [],
+ "instituciones": [],
+ "idiomas": [],
+ "habilidades": [],
+ "ubicacion": {
+  "nombrePais": "Chile",
+  "nombreRegion": "Metropolitana de Santiago",
+  "nombreComuna": "Providencia",
+  "direccion": "",
+  "codigoPostal": "7500000",
+  "coordenadas": {
+   "type": "Point",
+   "coordinates": [
+    0.01,
+    0.01
+   ]
+  }
+ },
+ "indicadorAtractivo": {
+  "texto": "Sé uno de los primeros",
+  "color": "amarillo",
+  "icono": "trophy",
+  "tipoIcono": "fas"
+ },
+ "archivosAdjuntos": [],
+ "evaluacionesInternasOnline": [],
+ "evaluaciones": [],
+ "documentosRequeridos": [],
+ "linkPostulacionExterno": null,
+ "postulacionValidaInstitucion": false,
+ "candidadPostulaciones": 0,
+ "candidadVisualizaciones": 155,
+ "tipoCurriculumAceptado": "NORMAL",
+ "exclusiva": false,
+ "estadoOferta": "PUBLICADA",
+ "usaScoreScreening": false,
+ "esBuscable": true,
+ "tieneEntrevistaIa": false
+}

@@ -27,9 +27,11 @@ export interface PortalFetchOptions {
   timeoutMs?: number;
   signal?: AbortSignal;
   fetchImpl?: FetchLike;
+  /** Si se da, la solicitud es un POST JSON con este cuerpo. */
+  jsonBody?: unknown;
 }
 
-/** GET que devuelve texto; lanza PortalHttpError con un mensaje legible si el estado no es 2xx. */
+/** GET (o POST JSON con `jsonBody`) que devuelve texto; lanza PortalHttpError con un mensaje legible si el estado no es 2xx. */
 export async function portalGetText(url: string, opts: PortalFetchOptions = {}): Promise<string> {
   const fetchImpl = opts.fetchImpl ?? fetch;
   const { signal, cancel } = timeoutSignal(opts.timeoutMs ?? 30_000, opts.signal);
@@ -41,8 +43,13 @@ export async function portalGetText(url: string, opts: PortalFetchOptions = {}):
   let res: Response;
   try {
     res = await fetchImpl(url, {
-      method: 'GET',
-      headers: { ...BROWSER_HEADERS, ...(opts.headers ?? {}) },
+      method: opts.jsonBody === undefined ? 'GET' : 'POST',
+      headers: {
+        ...BROWSER_HEADERS,
+        ...(opts.jsonBody === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(opts.headers ?? {}),
+      },
+      body: opts.jsonBody === undefined ? undefined : JSON.stringify(opts.jsonBody),
       signal,
     });
   } catch (e) {

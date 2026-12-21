@@ -284,13 +284,13 @@ describe('AppService · filtros', () => {
     }
   });
 
-  it('listPortals expone los cinco portales del grupo 2 con sus condiciones de uso', () => {
+  it('listPortals expone los portales chilenos e internacionales con sus condiciones de uso', () => {
     const ctx = makeService();
     try {
       const portals = ctx.service.listPortals();
-      assert.deepEqual(portals.map((p) => p.id).sort(), ['arbeitnow', 'getonboard', 'jobicy', 'remoteok', 'remotive']);
+      assert.equal(portals.length, 14);
+      assert.deepEqual(portals.filter((p) => p.group === 1).map((p) => p.id), ['computrabajo', 'chiletrabajos', 'trabajando', 'laborum', 'bumeran', 'indeed']);
       for (const p of portals) {
-        assert.equal(p.group, 2, p.id);
         assert.ok(p.display_name.trim().length > 0, p.id);
         assert.match(p.homepage, /^https:\/\//, p.id);
         assert.ok(p.terms.trim().length > 0, `${p.id} debe declarar condiciones de uso`);

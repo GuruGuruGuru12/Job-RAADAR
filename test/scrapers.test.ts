@@ -636,16 +636,34 @@ describe('avisos de ejemplo (mock)', () => {
 });
 
 describe('catálogo de portales', () => {
-  it('expone los cinco portales HTTP del grupo 2 con condiciones de uso', () => {
-    assert.deepEqual(portalIds(), ['getonboard', 'remoteok', 'arbeitnow', 'remotive', 'jobicy']);
-    assert.equal(PORTALS.length, 5);
+  it('expone los portales chilenos y los internacionales', () => {
+    assert.deepEqual(portalIds(), [
+      'computrabajo',
+      'chiletrabajos',
+      'trabajando',
+      'laborum',
+      'bumeran',
+      'indeed',
+      'bne',
+      'empleospublicos',
+      'linkedin',
+      'getonboard',
+      'remoteok',
+      'arbeitnow',
+      'remotive',
+      'jobicy',
+    ]);
+    const browser = new Set(['laborum', 'bumeran', 'indeed']);
     for (const p of PORTALS) {
-      assert.equal(p.group, 2);
-      assert.equal(p.needs_browser, false);
+      assert.equal(p.needs_browser, browser.has(p.id), p.id);
       assert.match(p.homepage, /^https:\/\//);
-      assert.ok(p.terms && p.terms.length > 10, `${p.id} debe declarar condiciones de uso`);
       assert.equal(portalInfo(p.id), p);
     }
-    assert.equal(portalInfo('bne'), undefined);
+    for (const id of ['getonboard', 'remoteok', 'arbeitnow', 'remotive', 'jobicy']) {
+      const p = portalInfo(id)!;
+      assert.equal(p.group, 2);
+      assert.ok(p.terms && p.terms.length > 10, `${id} debe declarar condiciones de uso`);
+    }
+    assert.equal(portalInfo('noexiste'), undefined);
   });
 });

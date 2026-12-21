@@ -1,0 +1,67 @@
+{
+ "content": [
+  {
+   "id": 1609694,
+   "codigoOferta": "2026-177484",
+   "empresario": {
+    "nombreComercial": "FORUM SERVICIOS FINANCIEROS S.A."
+   },
+   "nombrePuesto": "Analista Programador",
+   "region": {
+    "id": 378,
+    "nombre": "Metropolitana"
+   },
+   "comuna": {
+    "id": 1143,
+    "nombre": "Las Condes"
+   },
+   "rangoSalarial": null,
+   "jornadaLaboral": {
+    "id": 9,
+    "nombre": "Jornada Completa"
+   },
+   "tipoTrabajo": {
+    "id": 2,
+    "nombre": "Híbrido"
+   },
+   "fechaPublicacion": "2026-12-17",
+   "descripcion": "Forum Servicios Financieros parte del grupo BBVA te invita a ser parte de su gran equipo! Si quieres pertenecer a una empresa reconocida en el mercado y con proyectos desafiantes, ¡esta oportunidad es para ti!????\n\n?? ¡En Forum buscamos un/a Analista Programador!\n\nFunciones:\nAnálisis: Analizar requerimientos funcionales y transformarlos en requerimientos técnicos\nDesarrollador BackEnd: Responsable de crear y modelar la lógica del negocio y gestionar los procesos detrás de las aplicaciones.\nDesarrollador FrontEnd: Responsable de crear las interfaces con las que interactúan los usuarios en las aplicaciones.\nIntegrador de bases de Datos: Diseñar, crear y gestionar BD. Diseño y construcción de consultas. Implementar estrategias de seguridad en el acceso a los datos.\nControl de Versiones y colaboración en equipos: Uso de los sistemas de control de versiones definidos por la compañía. participar activamente en las revisiones de código. Integrar prácticas de desarrollo que permitan el despliegue regular y automatizado del software.\nAseguramiento de la calidad: Asegurar la calidad del Software (robusta y libre de defectos) mediante pruebas y depuración de errores (Pruebas unitarias, pruebas de integración, Automatización de pruebas).\nSeguridad: Implementación de medidas de seguridad en el lado del cliente y del servidor. Actualización de bibliotecas y dependencia para prevenir vulnerabilidades de seguridad.\nMantenimiento y Mejora Continua: Mantenimiento de software de la plataforma, incorporando nuevas funcionalidades, solucionando incidencias y mejorando el rendimiento, en base a las nuevas tendencias y a las mejores prácticas.\n\nRequisitos: \nIngeniero/a Civil o de Ejecución en Informática, Computación o carrera afín. También se considera formación técnica.\nConocimientos avanzados en HTML, Angular 9+, JavaScript, Java 1.8+, Microservicios Spring Boot, Quarkus y SQL Server.\nAl menos 4 años de experiencia en el área.",
+   "esEnadi": false,
+   "mostrarSueldo": false
+  },
+  {
+   "id": 1607154,
+   "codigoOferta": "2026-167554",
+   "empresario": {
+    "nombreComercial": "Applus+"
+   },
+   "nombrePuesto": "Planificador o Programador de Obra",
+   "region": {
+    "id": 387,
+    "nombre": "Antofagasta"
+   },
+   "comuna": {
+    "id": 1355,
+    "nombre": "María Elena"
+   },
+   "rangoSalarial": {
+    "id": 14,
+    "nombre": "$2.260.001 o más"
+   },
+   "jornadaLaboral": {
+    "id": 9,
+    "nombre": "Jornada Completa"
+   },
+   "tipoTrabajo": {
+    "id": 1,
+    "nombre": "Presencial"
+   },
+   "fechaPublicacion": "2026-11-26",
+   "descripcion": "Condiciones informadas:\r\n1 Vacante \nMaría Elena, Antofagasta\nTurno: 5x2\r\n\r\nOBJETIVO: Controlar y dar seguimiento integral a la planificación del proyecto, medir desempeño, analizar desviaciones y anticipar riesgos de atraso, asegurando la ejecución conforme al cronograma.\nFUNCIONES CLAVE: Coordinar, actualizar y validar la programación; revisar cronogramas base, ruta crítica, recursos, hitos contractuales y avance real; informar al Mandante y recomendar acciones correctivas; preparar reportes y gráficos de avance; revisar suministros, procedimientos, estados de avance y cantidades.\nREQUISITOS CLAVE: Ingeniería Civil, Civil Eléctrica, Construcción, Industrial, Ejecución (eléctrica/industrial/obras) o afín; mínimo 5 años planificando obras eléctricas de alta tensión, especialmente líneas de transmisión de al menos 220 kV y 200 km. Manejo avanzado de MS Project y Microsoft Office. Reporta al Jefe de Oficina Técnica.",
+   "esEnadi": false,
+   "mostrarSueldo": true
+  }
+ ],
+ "totalElements": 18,
+ "totalPages": 2
+}

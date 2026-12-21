@@ -1,6 +1,9 @@
 //! Filtros, deduplicación y normalización de ofertas crudas.
 
+import { foldedMatches } from './keywords.ts';
+import { detectWorkTerms } from './schedule.ts';
 import type { Job, ModalityFilter, RawJob, SearchFilters } from './types.ts';
+import { CONTRACT_LABEL, SCHEDULE_LABEL } from './types.ts';
 import { canonicalUrl, fold, sha1, stripHtml, truncate } from './util.ts';
 
 /** Separa términos escritos uno por línea, con coma o punto y coma. */
@@ -122,6 +125,8 @@ export function normalizeRawJob(raw: RawJob, maxDescription = 12_000): RawJob {
     location: raw.location ? truncate(raw.location.replace(/\s+/g, ' ').trim(), 120) : null,
     modality_raw: raw.modality_raw ? truncate(raw.modality_raw.replace(/\s+/g, ' ').trim(), 120) : null,
     salary_text: raw.salary_text ? truncate(raw.salary_text.replace(/\s+/g, ' ').trim(), 160) : null,
+    schedule_raw: raw.schedule_raw ? truncate(raw.schedule_raw.replace(/\s+/g, ' ').trim(), 160) : null,
+    contract_raw: raw.contract_raw ? truncate(raw.contract_raw.replace(/\s+/g, ' ').trim(), 160) : null,
     description: truncate(description, maxDescription),
     tags: (raw.tags ?? []).map((t) => String(t).trim()).filter(Boolean).slice(0, 20),
     published_at: raw.published_at ?? null,
@@ -167,6 +172,39 @@ export function checkJobFilters(raw: RawJob, filters: SearchFilters): FilterVerd
         ok: false,
         reason: `sueldo informado (${formatClp(salary)}) menor al mínimo (${formatClp(filters.min_salary)})`,
       };
+    }
+  }
+  if (filters.title_match && filters.keywords.length > 0) {
+    const title = fold(raw.title);
+    const hit = filters.keywords.some((k) => k.split(/\s+/).every((w) => !w || foldedMatches(title, w)));
+    if (!hit) return { ok: false, reason: 'el título no contiene el cargo buscado' };
+  }
+  const wantsTerms =
+    filters.schedules.length > 0 || filters.contracts.length > 0 || filters.min_hours !== null || filters.max_hours !== null;
+  if (wantsTerms) {
+    const t = detectWorkTerms(raw);
+    const strict = filters.exclude_unknown_terms;
+    if (filters.schedules.length > 0) {
+      if (t.schedule === 'unknown') {
+        if (strict) return { ok: false, reason: 'el aviso no indica jornada' };
+      } else if (!filters.schedules.includes(t.schedule)) {
+        return { ok: false, reason: `jornada «${SCHEDULE_LABEL[t.schedule]}» no está entre las elegidas` };
+      }
+    }
+    if (filters.min_hours !== null || filters.max_hours !== null) {
+      const h = t.weekly_hours;
+      if (h === null) {
+        if (strict) return { ok: false, reason: 'el aviso no indica horas semanales' };
+      } else if ((filters.min_hours !== null && h < filters.min_hours) || (filters.max_hours !== null && h > filters.max_hours)) {
+        return { ok: false, reason: `${h} horas semanales fuera del rango pedido` };
+      }
+    }
+    if (filters.contracts.length > 0) {
+      if (t.contract === 'unknown') {
+        if (strict) return { ok: false, reason: 'el aviso no indica tipo de contrato' };
+      } else if (!filters.contracts.includes(t.contract)) {
+        return { ok: false, reason: `contrato «${CONTRACT_LABEL[t.contract]}» no está entre los elegidos` };
+      }
     }
   }
   if (filters.location) {

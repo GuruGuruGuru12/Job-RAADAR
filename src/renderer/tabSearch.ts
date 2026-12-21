@@ -8,7 +8,8 @@ import type {
   SearchFilters,
   SearchToolId,
 } from '../core/types.ts';
-import { MODALITY_HELP, MODALITY_LABEL } from '../core/types.ts';
+import { CONTRACT_LABEL, CONTRACTS, MODALITY_HELP, MODALITY_LABEL, SCHEDULE_LABEL, SCHEDULES } from '../core/types.ts';
+import type { Contract, Schedule } from '../core/types.ts';
 import type { AppContext, SearchTabController } from './context.ts';
 import { errorText, esc, fmtTime, qs, qsa, splitTerms, writePref } from './ui.ts';
 
@@ -81,6 +82,34 @@ function template(portalsHtml: string): string {
       </div>
     </div>
     <p class="hint" id="f-modality-help"></p>
+
+    <div class="field">
+      <span class="label">Jornada</span>
+      <div class="btn-row" id="f-schedules">${SCHEDULES.filter((x) => x !== 'unknown')
+        .map((x) => `<label class="check"><input type="checkbox" value="${x}" /> ${esc(SCHEDULE_LABEL[x])}</label>`)
+        .join('')}</div>
+    </div>
+    <div class="field-row">
+      <div class="field-pair">
+        <div class="field">
+          <label for="f-hours-min">Horas semanales mín.</label>
+          <input id="f-hours-min" type="number" min="1" max="80" step="1" placeholder="—" />
+        </div>
+        <div class="field">
+          <label for="f-hours-max">Horas semanales máx.</label>
+          <input id="f-hours-max" type="number" min="1" max="80" step="1" placeholder="—" />
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">Contrato</span>
+        <div class="btn-row" id="f-contracts">${CONTRACTS.filter((x) => x !== 'unknown')
+          .map((x) => `<label class="check"><input type="checkbox" value="${x}" /> ${esc(CONTRACT_LABEL[x])}</label>`)
+          .join('')}</div>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="f-title-match" /> <span>El cargo debe aparecer en el título</span></label>
+    <label class="check"><input type="checkbox" id="f-exclude-unknown" /> <span>Excluir avisos sin dato de jornada, horas o contrato</span></label>
+    <p class="hint">Sin marcar, los avisos que no informan jornada u horas se conservan.</p>
 
     <div class="subsection">
       <div class="subsection-head">
@@ -239,6 +268,12 @@ export function mountSearchTab(root: HTMLElement, ctx: AppContext): SearchTabCon
     agentMax: qs<HTMLInputElement>(root, '#f-agent-max'),
     modality: qs<HTMLSelectElement>(root, '#f-modality'),
     modalityHelp: qs<HTMLElement>(root, '#f-modality-help'),
+    schedules: qs<HTMLElement>(root, '#f-schedules'),
+    contracts: qs<HTMLElement>(root, '#f-contracts'),
+    hoursMin: qs<HTMLInputElement>(root, '#f-hours-min'),
+    hoursMax: qs<HTMLInputElement>(root, '#f-hours-max'),
+    titleMatch: qs<HTMLInputElement>(root, '#f-title-match'),
+    excludeUnknown: qs<HTMLInputElement>(root, '#f-exclude-unknown'),
     agent: qs<HTMLInputElement>(root, '#f-agent'),
     saveFilters: qs<HTMLButtonElement>(root, '#f-save'),
     filtersState: qs<HTMLElement>(root, '#filters-state'),
@@ -319,6 +354,12 @@ export function mountSearchTab(root: HTMLElement, ctx: AppContext): SearchTabCon
     el.agentMax.value = String(f.agent_max);
     el.modality.value = f.modality;
     el.agent.checked = f.use_agent;
+    for (const c of qsa<HTMLInputElement>(el.schedules, 'input')) c.checked = f.schedules.includes(c.value as Schedule);
+    for (const c of qsa<HTMLInputElement>(el.contracts, 'input')) c.checked = f.contracts.includes(c.value as Contract);
+    el.hoursMin.value = f.min_hours === null ? '' : String(f.min_hours);
+    el.hoursMax.value = f.max_hours === null ? '' : String(f.max_hours);
+    el.titleMatch.checked = f.title_match;
+    el.excludeUnknown.checked = f.exclude_unknown_terms;
     updateModalityHelp();
     renderPortals();
     setFiltersState();
@@ -394,6 +435,12 @@ export function mountSearchTab(root: HTMLElement, ctx: AppContext): SearchTabCon
       modality: el.modality.value as ModalityFilter,
       use_agent: el.agent.checked,
       agent_max: agentMax,
+      title_match: el.titleMatch.checked,
+      schedules: qsa<HTMLInputElement>(el.schedules, 'input:checked').map((c) => c.value as Schedule),
+      contracts: qsa<HTMLInputElement>(el.contracts, 'input:checked').map((c) => c.value as Contract),
+      min_hours: Number(el.hoursMin.value) > 0 ? Math.round(Number(el.hoursMin.value)) : null,
+      max_hours: Number(el.hoursMax.value) > 0 ? Math.round(Number(el.hoursMax.value)) : null,
+      exclude_unknown_terms: el.excludeUnknown.checked,
     };
   }
 
@@ -403,7 +450,7 @@ export function mountSearchTab(root: HTMLElement, ctx: AppContext): SearchTabCon
       setFiltersState();
     }
   };
-  for (const input of [el.keywords, el.include, el.exclude, el.blacklist, el.location, el.salary, el.max, el.agentMax, el.agent, el.modality]) {
+  for (const input of [el.keywords, el.include, el.exclude, el.blacklist, el.location, el.salary, el.max, el.agentMax, el.agent, el.modality, el.schedules, el.contracts, el.hoursMin, el.hoursMax, el.titleMatch, el.excludeUnknown]) {
     input.addEventListener('input', onFormChange);
     input.addEventListener('change', onFormChange);
   }

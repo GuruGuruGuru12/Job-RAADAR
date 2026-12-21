@@ -35,6 +35,7 @@ export function parseTrabajandoSearch(body: string, keyword: string): RawJob[] {
       modality_raw: null,
       salary_text: null,
       description: cleanWs(it.descripcionOferta),
+      schedule_raw: cleanWs(it.nombreJornada) || null,
       published_at: spanishDateToIso(it.fechaPublicacion),
     });
   }
@@ -59,7 +60,12 @@ export function applyTrabajandoDetail(job: RawJob, body: string): void {
   if (loc) job.location = loc;
   const jornada = cleanWs(d.nombreJornada);
   const parts = [htmlToText(String(d.descripcionOferta ?? '')), htmlToText(String(d.requisitosMinimos ?? ''))];
-  if (jornada) parts.push(`Jornada: ${jornada}`);
+  if (jornada) {
+    parts.push(`Jornada: ${jornada}`);
+    job.schedule_raw = jornada;
+  }
+  const contrato = cleanWs(d.tiempoContrato);
+  if (contrato) job.contract_raw = contrato;
   const desc = parts.filter(Boolean).join('\n\n');
   if (desc.length > (job.description ?? '').length) job.description = desc;
   const sueldo = Number(d.sueldo);

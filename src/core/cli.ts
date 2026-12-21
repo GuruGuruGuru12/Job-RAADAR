@@ -16,9 +16,9 @@ import {
   saveAiSettings,
   searchKeySettingName,
 } from './settings.ts';
-import type { ProviderId, ScanEvent, SearchFilters, VerifiedModality } from './types.ts';
+import type { Contract, ProviderId, ScanEvent, Schedule, SearchFilters, VerifiedModality } from './types.ts';
 import { MODALITY_BADGE, ScanSummary, VERIFIED_MODALITIES, defaultFilters, normalizeFilters } from './types.ts';
-import { errorMessage } from './util.ts';
+import { errorMessage, fold } from './util.ts';
 import { APP_NAME, APP_VERSION } from './version.ts';
 
 export const HELP = `cl-job-radar — radar de ofertas de empleo en Chile con verificación de remoto real y agentes de IA
@@ -46,6 +46,12 @@ OPCIONES:
     --portals <a,b,..>    (Con --scan-once) portales a consultar; por defecto todos.
     --keywords <a,b,..>   (Con --scan-once) palabras clave; por defecto "programador".
     --max <n>             (Con --scan-once) tope de avisos por portal y keyword (por defecto 12).
+    --jornada <a,b,..>    (Con --scan-once) completa, parcial, turnos, freelance, practica.
+    --horas-min <n>       (Con --scan-once) mínimo de horas semanales.
+    --horas-max <n>       (Con --scan-once) máximo de horas semanales.
+    --contrato <a,b,..>   (Con --scan-once) indefinido, plazo-fijo, honorarios.
+    --cargo-en-titulo     (Con --scan-once) la palabra clave debe estar en el título.
+    --excluir-sin-dato    (Con --scan-once) descarta avisos sin jornada/horas/contrato informados.
     --version             Muestra la versión y termina.
     -h, --help            Muestra esta ayuda.
 
@@ -82,6 +88,40 @@ export interface Cli {
   portals?: string[];
   keywords?: string[];
   max?: number;
+  schedules?: Schedule[];
+  contracts?: Contract[];
+  minHours?: number;
+  maxHours?: number;
+  titleMatch?: boolean;
+  excludeUnknownTerms?: boolean;
+}
+
+const SCHEDULE_ARGS: Record<string, Schedule> = {
+  completa: 'full_time',
+  parcial: 'part_time',
+  turnos: 'shifts',
+  freelance: 'freelance',
+  practica: 'internship',
+};
+const CONTRACT_ARGS: Record<string, Contract> = {
+  indefinido: 'permanent',
+  'plazo-fijo': 'fixed_term',
+  honorarios: 'fees',
+};
+
+function enumList<T>(flag: string, raw: string, map: Record<string, T>): T[] {
+  return raw.split(/[,;]/).map((x) => x.trim()).filter(Boolean).map((v) => {
+    const k = fold(v).trim().replace(/\s+/g, '-');
+    const hit = map[k];
+    if (hit === undefined) throw new Error(`${flag}: valor desconocido «${v}» (usa: ${Object.keys(map).join(', ')})`);
+    return hit;
+  });
+}
+
+function hoursArg(flag: string, raw: string): number {
+  const n = Number(raw.trim());
+  if (!Number.isFinite(n) || n <= 0 || n > 80) throw new Error(`${flag} debe ser un número entre 1 y 80 (recibido: ${raw})`);
+  return n;
 }
 
 export function parseArgs(args: string[]): Cli {
@@ -191,6 +231,24 @@ export function parseArgs(args: string[]): Cli {
         cli.max = n;
         break;
       }
+      case '--jornada':
+        cli.schedules = enumList(flag, needValue(flag, inline, next), SCHEDULE_ARGS);
+        break;
+      case '--contrato':
+        cli.contracts = enumList(flag, needValue(flag, inline, next), CONTRACT_ARGS);
+        break;
+      case '--horas-min':
+        cli.minHours = hoursArg(flag, needValue(flag, inline, next));
+        break;
+      case '--horas-max':
+        cli.maxHours = hoursArg(flag, needValue(flag, inline, next));
+        break;
+      case '--cargo-en-titulo':
+        cli.titleMatch = true;
+        break;
+      case '--excluir-sin-dato':
+        cli.excludeUnknownTerms = true;
+        break;
       default:
         throw new Error(`opción desconocida: ${arg}\n\nUsa --help para ver las opciones disponibles.`);
     }
@@ -205,6 +263,12 @@ export function scanFiltersFromCli(cli: Cli): SearchFilters {
   f.keywords = cli.keywords ? [...cli.keywords] : [...f.keywords];
   if (cli.max !== undefined) f.max_per_portal = Math.max(1, cli.max);
   f.use_agent = cli.agent;
+  if (cli.schedules) f.schedules = cli.schedules;
+  if (cli.contracts) f.contracts = cli.contracts;
+  if (cli.minHours !== undefined) f.min_hours = cli.minHours;
+  if (cli.maxHours !== undefined) f.max_hours = cli.maxHours;
+  f.title_match = cli.titleMatch ?? false;
+  f.exclude_unknown_terms = cli.excludeUnknownTerms ?? false;
   return normalizeFilters(f);
 }
 

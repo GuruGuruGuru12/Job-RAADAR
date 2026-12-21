@@ -88,6 +88,8 @@ export function applyComputrabajoDetail(job: RawJob, html: string): void {
     if (!t) return;
     if (t.includes('$')) job.salary_text ??= t;
     else if (MODALITY_RE.test(t)) job.modality_raw = t;
+    else if (/contrato/i.test(t)) job.contract_raw = t;
+    else if (/jornada|horas|tiempo|turno|part|full/i.test(t)) job.schedule_raw = t;
   });
 }
 

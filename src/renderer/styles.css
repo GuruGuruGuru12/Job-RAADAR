@@ -469,6 +469,7 @@ textarea:focus-visible {
 }
 
 .field > label,
+.field > .label,
 .label-line > label {
   font-size: 12.5px;
   font-weight: 500;

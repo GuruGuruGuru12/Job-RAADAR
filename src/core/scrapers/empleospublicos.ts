@@ -57,6 +57,7 @@ export function mapEmpleosPublicosItem(raw: unknown, index: number): RawJob | nu
     location: [cleanWs(it.Ciudad), cleanWs(it['Región'])].filter(Boolean).join(', ') || null,
     modality_raw: null,
     salary_text: renta ? `${renta} (Renta Bruta)` : null,
+    contract_raw: cleanWs(it['Tipo de Vacante']) || null,
     description: notes.join(' | '),
     published_at: spanishDateToIso(it['Fecha Inicio']),
   };

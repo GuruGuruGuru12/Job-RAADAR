@@ -35,6 +35,28 @@ export const MODALITY_HELP: Record<ModalityFilter, string> = {
   onsite: 'Solo ofertas presenciales verificadas.',
 };
 
+export type Schedule = 'full_time' | 'part_time' | 'shifts' | 'freelance' | 'internship' | 'unknown';
+export type Contract = 'permanent' | 'fixed_term' | 'fees' | 'unknown';
+
+export const SCHEDULES: Schedule[] = ['full_time', 'part_time', 'shifts', 'freelance', 'internship', 'unknown'];
+export const CONTRACTS: Contract[] = ['permanent', 'fixed_term', 'fees', 'unknown'];
+
+export const SCHEDULE_LABEL: Record<Schedule, string> = {
+  full_time: 'jornada completa',
+  part_time: 'part time',
+  shifts: 'por turnos',
+  freelance: 'freelance / honorarios',
+  internship: 'práctica',
+  unknown: 'jornada sin dato',
+};
+
+export const CONTRACT_LABEL: Record<Contract, string> = {
+  permanent: 'indefinido',
+  fixed_term: 'plazo fijo',
+  fees: 'honorarios',
+  unknown: 'contrato sin dato',
+};
+
 export interface SearchFilters {
   keywords: string[];
   portals: string[];
@@ -45,6 +67,16 @@ export interface SearchFilters {
   location: string | null;
   max_per_portal: number;
   modality: ModalityFilter;
+  /** Exige que el título contenga todas las palabras de alguna palabra clave. */
+  title_match: boolean;
+  /** Jornadas aceptadas; vacío = todas. */
+  schedules: Schedule[];
+  /** Tipos de contrato aceptados; vacío = todos. */
+  contracts: Contract[];
+  min_hours: number | null;
+  max_hours: number | null;
+  /** Si hay filtro de jornada/horas/contrato, descarta los avisos que no traen ese dato. */
+  exclude_unknown_terms: boolean;
   /** Activa el agente de búsqueda web con IA (además de los portales). */
   use_agent: boolean;
   /** Máximo de leads que el agente de búsqueda web puede aportar por barrido. */
@@ -62,6 +94,12 @@ export function defaultFilters(): SearchFilters {
     location: null,
     max_per_portal: 12,
     modality: 'all',
+    title_match: false,
+    schedules: [],
+    contracts: [],
+    min_hours: null,
+    max_hours: null,
+    exclude_unknown_terms: false,
     use_agent: false,
     agent_max: 8,
   };
@@ -89,6 +127,17 @@ export function normalizeFilters(input: Partial<SearchFilters> | null | undefine
   f.location = loc ? loc : null;
   if (!['all', 'remote_only', 'hybrid', 'onsite'].includes(f.modality)) f.modality = 'all';
   f.use_agent = Boolean(f.use_agent);
+  f.title_match = Boolean(f.title_match);
+  f.exclude_unknown_terms = Boolean(f.exclude_unknown_terms);
+  f.schedules = SCHEDULES.filter((x) => x !== 'unknown' && list(f.schedules).includes(x));
+  f.contracts = CONTRACTS.filter((x) => x !== 'unknown' && list(f.contracts).includes(x));
+  const hours = (v: unknown): number | null => {
+    const n = Number(v);
+    return v === null || v === undefined || v === '' || !Number.isFinite(n) || n <= 0 ? null : Math.min(80, Math.round(n));
+  };
+  f.min_hours = hours(f.min_hours);
+  f.max_hours = hours(f.max_hours);
+  if (f.min_hours !== null && f.max_hours !== null && f.min_hours > f.max_hours) [f.min_hours, f.max_hours] = [f.max_hours, f.min_hours];
   return f;
 }
 
@@ -106,6 +155,11 @@ export interface Job {
   modality_confidence: number | null;
   salary_text: string | null;
   salary_min: number | null;
+  schedule: Schedule;
+  /** true: la jornada se dedujo del título/descripción, no de un campo del portal. */
+  schedule_inferred: boolean;
+  weekly_hours: number | null;
+  contract: Contract;
   description: string;
   tags: string[];
   published_at: string | null;
@@ -133,6 +187,10 @@ export interface RawJob {
   location?: string | null;
   modality_raw?: string | null;
   salary_text?: string | null;
+  /** Jornada tal como la informa el portal («Jornada Completa», «Full-time», «42 horas semanales»). */
+  schedule_raw?: string | null;
+  /** Tipo de contrato tal como lo informa el portal («Plazo fijo», «Contrata», «Honorarios»). */
+  contract_raw?: string | null;
   /** HTML o texto plano; se limpia antes de guardar. */
   description?: string | null;
   tags?: string[];

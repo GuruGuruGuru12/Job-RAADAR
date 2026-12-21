@@ -40,6 +40,7 @@ export function mapBneItem(raw: unknown): RawJob | null {
     modality_raw: modalidad || null,
     salary_text: it.mostrarSueldo === true ? named(it.rangoSalarial) || null : null,
     description: [desc, extras].filter(Boolean).join('\n\n'),
+    schedule_raw: jornada || null,
     tags: jornada ? [jornada] : [],
     published_at: spanishDateToIso(it.fechaPublicacion),
   };

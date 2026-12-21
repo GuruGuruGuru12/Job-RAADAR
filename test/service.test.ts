@@ -230,6 +230,12 @@ describe('AppService · filtros', () => {
         location: 'Santiago',
         max_per_portal: 50,
         modality: 'remote_only',
+        title_match: false,
+        schedules: [],
+        contracts: [],
+        min_hours: null,
+        max_hours: null,
+        exclude_unknown_terms: false,
         use_agent: true,
         agent_max: 25,
       });

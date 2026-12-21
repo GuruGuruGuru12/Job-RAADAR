@@ -14,7 +14,7 @@ export function applyProposal(base: CvProfileData, p: CvProposalData): CvProfile
     const pe = p.experience[i];
     // Si la propuesta trae menos viñetas que el CV base, se conservan las restantes del original.
     const bullets = pe && pe.bullets.length > 0 ? [...pe.bullets, ...e.bullets.slice(pe.bullets.length)] : e.bullets;
-    return { role: e.role, company: e.company, period: e.period, bullets: [...bullets] };
+    return { ...e, bullets: [...bullets] };
   });
 
   const byFold = new Map(base.skills.map((s) => [fold(s), s] as const));

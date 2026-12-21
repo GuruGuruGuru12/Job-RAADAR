@@ -1629,13 +1629,13 @@ describe('AppService · exportar CV adaptado', () => {
       assert.ok(texto.includes('Resumen adaptado a la oferta.'), texto);
       assert.ok(texto.includes('Logro reescrito 1'));
       assert.ok(texto.includes('Logro reescrito 2'));
-      assert.ok(texto.includes('Dev — ACME'), 'se conserva el cargo y la empresa del CV base');
+      assert.match(texto, /ACME[\s\S]*Dev/, 'se conserva el cargo y la empresa del CV base (Harvard: empresa y luego cargo)');
       assert.ok(!texto.includes('CTO'), 'no se reemplaza el cargo por el que inventó el modelo');
       assert.ok(!texto.includes('Inventada'));
       assert.ok(!texto.includes('no debe aparecer'), 'no se agregan puestos que no están en el CV base');
       assert.ok(!texto.includes('nota interna'), 'las notas de la IA no van al CV');
       // Habilidades: solo las del CV base, reordenadas; Kubernetes no se agrega.
-      assert.match(texto, /Git\s+·\s+Rust\s+·\s+SQL/);
+      assert.match(texto, /Habilidades: Git, Rust, SQL/);
       assert.ok(!texto.includes('Kubernetes'));
 
       // El CV base guardado no cambió.

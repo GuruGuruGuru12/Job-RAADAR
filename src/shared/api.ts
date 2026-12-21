@@ -5,6 +5,7 @@ import type {
   AiStateView,
   CvProfile,
   CvProfileData,
+  CvTemplate,
   Job,
   ProviderId,
   ScanEvent,
@@ -151,6 +152,8 @@ export type ExportFormat = 'docx' | 'txt';
 export interface ExportInput {
   tailoredId: number;
   format: ExportFormat;
+  /** Solo .docx; por defecto `harvard`. */
+  template?: CvTemplate;
 }
 
 export interface ExportResult {

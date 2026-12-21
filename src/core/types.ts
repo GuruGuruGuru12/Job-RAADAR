@@ -261,6 +261,8 @@ export interface CvExperience {
   company: string;
   period: string;
   bullets: string[];
+  /** Ciudad del puesto (plantilla Harvard: a la derecha de la organización). */
+  location?: string;
 }
 
 export interface CvProfileData {
@@ -273,7 +275,10 @@ export interface CvProfileData {
   summary: string;
   skills: string[];
   experience: CvExperience[];
-  education: { title: string; institution: string; period: string }[];
+  education: { title: string; institution: string; period: string; location?: string }[];
+  /** «Liderazgo y actividades»: voluntariado, cargos estudiantiles, proyectos. */
+  activities?: CvExperience[];
+  languages?: string[];
   raw_text?: string;
 }
 
@@ -284,6 +289,9 @@ export interface CvProfile {
   created_at: string;
   updated_at: string;
 }
+
+/** Diseño del .docx exportado: `harvard` (por defecto, una columna sobria) o `moderna` (con color). */
+export type CvTemplate = 'harvard' | 'moderna';
 
 /** Propuesta de adaptación del CV a una oferta concreta. */
 export interface CvProposalData {

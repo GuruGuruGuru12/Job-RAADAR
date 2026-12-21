@@ -22,7 +22,7 @@ export interface Portal {
   id: string;
   group: 1 | 2;
   display_name: string;
-  /** En la versión Rust indicaba Playwright; aquí todos los portales incluidos usan HTTP. */
+  /** true: corre vía worker Playwright (Python) en vez de HTTP directo. */
   needs_browser: boolean;
   homepage: string;
   /** Condiciones de uso relevantes (atribución, límites). */

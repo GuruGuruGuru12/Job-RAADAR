@@ -53,7 +53,6 @@ const targets = [
     platform: 'node',
     format: 'cjs',
     target: 'node22',
-    banner: { js: '#!/usr/bin/env node' },
   },
 ];
 

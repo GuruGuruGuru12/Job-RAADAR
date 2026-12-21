@@ -19,6 +19,7 @@
     "dist:linux": "npm run build && electron-builder --linux"
   },
   "dependencies": {
+    "cheerio": "^1.2.0",
     "docx": "^9.18.0",
     "mammoth": "^1.13.1"
   },

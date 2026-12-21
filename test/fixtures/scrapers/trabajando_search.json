@@ -1,0 +1,39 @@
+{
+ "estado": "CARGANDO",
+ "ofertas": [
+  {
+   "idOferta": 6162927,
+   "nombreCargo": "TENS - ONCOLOGÍA PROGRAMA DE VERANO",
+   "urlLogo": "https://staticcdn.trabajando.cl/logo_tbj/logo_generico_azul.jpg",
+   "nombreEmpresa": "Empresa Confidencial",
+   "descripcionOferta": "Importante institución privada de salud...",
+   "publicadoHace": "Hace 3 días",
+   "ubicacion": "Providencia, Metropolitana de Santiago",
+   "ofertaDestacada": false,
+   "geolocalizacion": "0.0,0.0",
+   "nombreJornada": "En terreno",
+   "ofertaInclusiva": false,
+   "ofertaExclusiva": false,
+   "fechaPublicacion": "2026-12-17 16:52"
+  },
+  {
+   "idOferta": 6162194,
+   "nombreCargo": "Programador de Obra",
+   "urlLogo": "https://staticcdn.trabajando.cl/company/1001008/logo.png",
+   "nombreEmpresa": "PYA",
+   "descripcionOferta": "Propósito del rol Ejercer la verificación...",
+   "publicadoHace": "Hace 4 días",
+   "ubicacion": "Antofagasta, Antofagasta",
+   "ofertaDestacada": false,
+   "geolocalizacion": "-23.6509279,-70.39750219999999",
+   "nombreJornada": "Jornada Completa",
+   "ofertaInclusiva": true,
+   "ofertaExclusiva": false,
+   "fechaPublicacion": "2026-12-16 11:22"
+  }
+ ],
+ "cantidadRegistros": 1839,
+ "cantidadPaginas": 123,
+ "paginaActual": 1,
+ "registrosPorPagina": 15
+}

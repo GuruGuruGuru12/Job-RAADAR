@@ -339,7 +339,7 @@ export function printPortals(): void {
     console.log(`${p.id.padEnd(12)} ${String(p.group).padEnd(6)} ${p.display_name.padEnd(14)} ${p.needs_browser ? 'navegador (Playwright)' : 'HTTP (API pública)'}`);
   }
   console.log('\nGrupo 1: búsqueda general · Grupo 2: técnico / público / internacional');
-  console.log('Grupo 1 no tiene portales en esta versión: BNE y Computrabajo requieren navegador real o bloquean clientes HTTP.');
+  console.log('Laborum, Bumeran e Indeed usan worker/pw_worker.py (Python + Playwright; CLJR_PYTHON, CLJR_WORKER_SCRIPT).');
   console.log('Condiciones de uso:');
   for (const p of PORTALS) if (p.terms) console.log(`  · ${p.display_name}: ${p.terms}`);
 }

@@ -498,9 +498,10 @@ describe('main (punto de entrada de la CLI)', () => {
   it('--list-portals lista los portales y sus condiciones de uso', async () => {
     const r = await capture(() => main(['--list-portals']));
     assert.equal(r.result, 0);
-    for (const id of ['getonboard', 'remoteok', 'arbeitnow', 'remotive', 'jobicy']) assert.ok(r.out.includes(id));
-    assert.match(r.out, /PORTALES DISPONIBLES|Portales disponibles \(5\)/);
-    assert.match(r.out, /Grupo 1 no tiene portales en esta versión/);
+    for (const id of ['computrabajo', 'trabajando', 'laborum', 'bne', 'linkedin', 'getonboard', 'jobicy']) assert.ok(r.out.includes(id));
+    assert.match(r.out, /Portales disponibles \(14\)/);
+    assert.match(r.out, /laborum +1 +Laborum +navegador \(Playwright\)/);
+    assert.match(r.out, /worker\/pw_worker\.py/);
     assert.match(r.out, /Condiciones de uso:/);
     assert.match(r.out, /Get on Board/);
   });
@@ -552,7 +553,7 @@ describe('main (punto de entrada de la CLI)', () => {
       const first = await withEnv({}, () => capture(() => main(args)));
       assert.equal(first.result, 0);
       assert.match(first.out, /cl-job-radar · barrido headless · base: .*headless\.db · IA: mock local \(--mock-ai\)/);
-      assert.match(first.out, /Portales: getonboard, remoteok, arbeitnow, remotive, jobicy · palabras clave: programador/);
+      assert.match(first.out, /Portales: computrabajo, chiletrabajos, trabajando, laborum, bumeran, indeed, bne, empleospublicos, linkedin, getonboard, remoteok, arbeitnow, remotive, jobicy · palabras clave: programador/);
       assert.match(first.out, /Modo --mock-scrape activo/);
       assert.match(first.out, /\[mock-scrape\] 3 avisos de ejemplo/);
       assert.match(first.out, /=== Resumen ===\nBarrido: 3 nuevas · 3 evaluadas/);

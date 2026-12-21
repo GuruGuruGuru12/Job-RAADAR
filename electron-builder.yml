@@ -12,6 +12,10 @@ files:
 extraResources:
   - from: assets/cv
     to: cv
+  - from: worker
+    to: worker
+    filter:
+      - "*.py"
 extraMetadata:
   main: dist/main/main.js
 linux:

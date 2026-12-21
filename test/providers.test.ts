@@ -96,6 +96,18 @@ describe('httpJson y utilidades HTTP', () => {
       throw new Error('ECONNREFUSED');
     });
     await assert.rejects(() => httpJson('http://localhost:3001/v1/models', { fetchImpl: down.fetchImpl }), /No se pudo conectar con localhost:3001: ECONNREFUSED/);
+    // Así falla el fetch real de Node: mensaje genérico y el código en `cause`.
+    const nodeDown = fakeFetch(() => {
+      throw new TypeError('fetch failed', { cause: Object.assign(new Error('connect ECONNREFUSED ::1:3001'), { code: 'ECONNREFUSED' }) });
+    });
+    await assert.rejects(
+      () => httpJson('http://localhost:3001/v1/models', { fetchImpl: nodeDown.fetchImpl }),
+      /fetch failed \(ECONNREFUSED\) — no hay ningún servidor escuchando.*31415/,
+    );
+    const dns = fakeFetch(() => {
+      throw new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } });
+    });
+    await assert.rejects(() => httpJson('https://api.example.com/v1/models', { fetchImpl: dns.fetchImpl }), (e: Error) => /\(ENOTFOUND\)$/.test(e.message));
 
     const html = fakeFetch(() => textResponse('<html>hola</html>', 200));
     await assert.rejects(() => httpJson('https://api.example.com/x', { fetchImpl: html.fetchImpl }), /Respuesta no JSON/);
@@ -113,6 +125,7 @@ describe('catálogo de proveedores', () => {
     }
     const free = PROVIDER_PRESETS.find((p) => p.id === 'freellmapi');
     assert.equal(free?.defaultBaseUrl, 'http://localhost:3001/v1');
+    assert.match(free?.hint ?? '', /localhost:31415\/v1/);
     assert.equal(free?.defaultModel, 'auto');
     assert.equal(free?.needsKey, false);
     assert.equal(isProviderId('freellmapi'), true);

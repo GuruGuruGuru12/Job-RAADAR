@@ -1,7 +1,7 @@
 {
   "name": "cl-job-radar",
   "productName": "cl-job-radar",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Radar de ofertas de empleo en Chile con verificación de remoto real y evaluación con agentes de IA (FreeLLMAPI, OpenAI, Anthropic, Gemini, xAI, Perplexity, OpenRouter…).",
   "author": "Job-RAADAR",
   "license": "MIT",

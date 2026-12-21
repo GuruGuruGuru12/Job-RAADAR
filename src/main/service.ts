@@ -46,7 +46,7 @@ import type {
   SearchToolId,
   TailoredCv,
 } from '../core/types.ts';
-import { ScanSummary as Summary, normalizeFilters } from '../core/types.ts';
+import { ScanSummary as Summary, normalizeFilters, toCvTemplate } from '../core/types.ts';
 import { errorMessage, nowIso } from '../core/util.ts';
 import type { KeyInfo, KeyVault } from './secrets.ts';
 import type {
@@ -95,19 +95,23 @@ function str(v: unknown): string {
 /** Normaliza los datos de un CV venidos del renderer antes de guardarlos. */
 export function coerceCvData(input: unknown): CvProfileData {
   const o = (input ?? {}) as Record<string, unknown>;
-  const experience: CvExperience[] = Array.isArray(o.experience)
-    ? (o.experience as Record<string, unknown>[]).map((e) => ({
-        role: str(e?.role),
-        company: str(e?.company),
-        period: str(e?.period),
-        bullets: strArray(e?.bullets),
-      }))
-    : [];
+  const entries = (v: unknown): CvExperience[] =>
+    Array.isArray(v)
+      ? (v as Record<string, unknown>[]).map((e) => ({
+          role: str(e?.role),
+          company: str(e?.company),
+          period: str(e?.period),
+          bullets: strArray(e?.bullets),
+          ...(str(e?.location) ? { location: str(e?.location) } : {}),
+        }))
+      : [];
+  const experience = entries(o.experience);
   const education = Array.isArray(o.education)
     ? (o.education as Record<string, unknown>[]).map((e) => ({
         title: str(e?.title),
         institution: str(e?.institution),
         period: str(e?.period),
+        ...(str(e?.location) ? { location: str(e?.location) } : {}),
       }))
     : [];
   const out: CvProfileData = {
@@ -122,6 +126,10 @@ export function coerceCvData(input: unknown): CvProfileData {
     experience,
     education,
   };
+  const activities = entries(o.activities);
+  if (activities.length > 0) out.activities = activities;
+  const languages = strArray(o.languages);
+  if (languages.length > 0) out.languages = languages;
   if (typeof o.raw_text === 'string' && o.raw_text.trim()) out.raw_text = o.raw_text;
   return out;
 }
@@ -582,7 +590,7 @@ export class AppService {
     if (!outPath) return { saved: false, canceled: true };
     try {
       if (format === 'txt') await exportCvText(profile.data, outPath, tailored.data);
-      else await exportCvDocx(profile.data, outPath, tailored.data);
+      else await exportCvDocx(profile.data, outPath, tailored.data, toCvTemplate(input.template));
       this.db.setTailoredFilePath(tailored.id, outPath);
       return { saved: true, path: outPath };
     } catch (e) {

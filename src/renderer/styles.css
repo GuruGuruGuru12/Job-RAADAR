@@ -469,6 +469,7 @@ textarea:focus-visible {
 }
 
 .field > label,
+.field > .label,
 .label-line > label {
   font-size: 12.5px;
   font-weight: 500;
@@ -1851,6 +1852,14 @@ input[type='number'] {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 12px;
+}
+
+.cv-template {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-2);
 }
 
 .cv-sheet {

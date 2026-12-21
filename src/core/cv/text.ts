@@ -4,12 +4,14 @@ import type { CvExperience, CvProfileData } from '../types.ts';
 import { emptyCvProfileData } from '../types.ts';
 import { fold } from '../util.ts';
 
-type SectionKind = 'summary' | 'experience' | 'skills' | 'education' | 'other';
+type SectionKind = 'summary' | 'experience' | 'activities' | 'skills' | 'languages' | 'education' | 'other';
 
 const SECTION_RULES: [SectionKind, RegExp][] = [
   ['summary', /^(resumen|perfil|perfil profesional|sobre m[ií]|acerca de|objetivo( profesional)?|summary|about)\b/],
   ['experience', /^(experiencia|experiencia laboral|experiencia profesional|trayectoria|work experience|experience)\b/],
   ['skills', /^(habilidades|habilidades t[eé]cnicas|competencias|conocimientos|skills|stack|tecnolog[ií]as)\b/],
+  ['activities', /^(liderazgo|actividades|voluntariado|leadership|activities|extracurricular)/],
+  ['languages', /^(idiomas|languages)\b/],
   ['education', /^(educaci[oó]n|formaci[oó]n|formaci[oó]n acad[eé]mica|estudios|education)\b/],
 ];
 
@@ -144,15 +146,18 @@ export function parseCvText(raw: string): CvProfileData {
       case 'summary':
         data.summary = [data.summary, ...content].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
         break;
-      case 'skills': {
+      case 'skills':
+      case 'languages': {
         const items = content
           .flatMap((l) => l.replace(BULLET_RE, '').split(/[,;|·•]/))
           .map((s) => s.trim())
           .filter((s) => s.length > 0 && s.length <= 40);
-        data.skills = [...new Set([...data.skills, ...items])];
+        if (sec.kind === 'skills') data.skills = [...new Set([...data.skills, ...items])];
+        else data.languages = [...new Set([...(data.languages ?? []), ...items])];
         break;
       }
-      case 'experience': {
+      case 'experience':
+      case 'activities': {
         const groups: string[][] = [];
         for (const l of content) {
           if (!BULLET_RE.test(l)) groups.push([l]);
@@ -160,7 +165,8 @@ export function parseCvText(raw: string): CvProfileData {
           // Viñeta sin encabezado de puesto: no se toma como cargo.
           else groups.push(['', l]);
         }
-        for (const g of groups) data.experience.push(parseExperienceEntry(g));
+        const target = sec.kind === 'experience' ? data.experience : (data.activities ??= []);
+        for (const g of groups) target.push(parseExperienceEntry(g));
         break;
       }
       case 'education': {

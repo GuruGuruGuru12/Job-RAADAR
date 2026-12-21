@@ -1,8 +1,8 @@
 //! Pestaña 3 · CV: perfiles importados, adaptación a una oferta concreta (con diferencias visibles)
 //! y exportación a .docx o .txt.
 
-import type { CvExperience, CvProfile, CvProfileData, CvProposalData, Job } from '../core/types.ts';
-import { MODALITY_BADGE } from '../core/types.ts';
+import type { CvExperience, CvProfile, CvProfileData, CvProposalData, CvTemplate, Job } from '../core/types.ts';
+import { MODALITY_BADGE, toCvTemplate } from '../core/types.ts';
 import type { AppContext, CvTabController } from './context.ts';
 import { errorText, esc, fmtDate, fmtDateTime, qs, truncate } from './ui.ts';
 
@@ -301,6 +301,9 @@ export function mountCvTab(root: HTMLElement, ctx: AppContext): CvTabController 
     }
   }
 
+  // Plantilla del .docx elegida en esta sesión (Harvard por defecto).
+  let docxTemplate: CvTemplate = 'harvard2025';
+
   function renderOutput(): void {
     const tailored = state.cv.tailored.find((t) => t.id === state.cv.tailoredId) ?? null;
     if (!tailored) {
@@ -315,6 +318,13 @@ export function mountCvTab(root: HTMLElement, ctx: AppContext): CvTabController 
     }
     const profile = state.cv.profiles.find((p) => p.id === tailored.profile_id) ?? null;
     const actions = `<div class="cv-actions">
+      <label class="cv-template">Plantilla
+        <select data-role="template">
+          <option value="harvard2025"${docxTemplate === 'harvard2025' ? ' selected' : ''}>Harvard oficial 2025 (por defecto)</option>
+          <option value="harvard"${docxTemplate === 'harvard' ? ' selected' : ''}>Harvard simple</option>
+          <option value="moderna"${docxTemplate === 'moderna' ? ' selected' : ''}>Moderna (con color)</option>
+        </select>
+      </label>
       <button type="button" class="btn btn-primary btn-sm" data-act="export-docx" data-id="${tailored.id}"${profile ? '' : ' disabled'}>Exportar .docx</button>
       <button type="button" class="btn btn-sm" data-act="export-txt" data-id="${tailored.id}"${profile ? '' : ' disabled'}>Exportar .txt</button>
       <button type="button" class="btn btn-ghost btn-sm" data-act="delete-tailored" data-id="${tailored.id}">Eliminar versión</button>
@@ -440,6 +450,11 @@ export function mountCvTab(root: HTMLElement, ctx: AppContext): CvTabController 
     })();
   });
 
+  el.output.addEventListener('change', (ev) => {
+    const sel = ev.target as HTMLSelectElement;
+    if (sel.dataset.role === 'template') docxTemplate = toCvTemplate(sel.value);
+  });
+
   el.output.addEventListener('click', (ev) => {
     const btn = (ev.target as HTMLElement).closest<HTMLElement>('[data-act]');
     if (!btn?.dataset.id) return;
@@ -449,7 +464,7 @@ export function mountCvTab(root: HTMLElement, ctx: AppContext): CvTabController 
       const format = act === 'export-docx' ? 'docx' : 'txt';
       void (async () => {
         try {
-          const res = await api.exportTailoredCv({ tailoredId: id, format });
+          const res = await api.exportTailoredCv({ tailoredId: id, format, template: docxTemplate });
           if (res.canceled) return;
           if (!res.saved) {
             showResult(el.result, 'err', res.error ?? 'No se pudo exportar el CV.');

@@ -8,6 +8,9 @@ import { applyProposal, finalCvData } from '../src/core/cv/merge.ts';
 import { detectSection, parseCvText } from '../src/core/cv/text.ts';
 import type { CvProfileData, CvProposalData } from '../src/core/types.ts';
 import { emptyCvProfileData } from '../src/core/types.ts';
+import { unzipSync, strFromU8 } from 'fflate';
+import { mockTailorOutcome } from '../src/core/cv/tailor.ts';
+import { coerceCvData } from '../src/main/service.ts';
 import { tempDir } from './helpers.ts';
 
 const CV_TEXT = `Ana Pérez Soto
@@ -279,7 +282,7 @@ describe('exportación de CV', () => {
   it('exportCvDocx genera un .docx que mammoth puede releer con el contenido adaptado', async () => {
     const tmp = tempDir();
     try {
-      const outPath = await exportCvDocx(BASE, tmp.file('cv.docx'), PROPOSAL);
+      const outPath = await exportCvDocx(BASE, tmp.file('cv.docx'), PROPOSAL, 'moderna');
       const buf = await readFile(outPath);
       // Firma ZIP de un .docx.
       assert.equal(buf[0], 0x50);
@@ -369,5 +372,121 @@ describe('importCvFile', () => {
     } finally {
       tmp.cleanup();
     }
+  });
+});
+
+const HARVARD_CV: CvProfileData = {
+  ...BASE,
+  experience: [
+    { role: 'Desarrolladora Backend', company: 'Andes Fintech', period: 'mar 2022 – actualidad', location: 'Santiago', bullets: ['Diseñé APIs de pagos.', 'Reduje la latencia 40%.'] },
+  ],
+  activities: [{ role: 'Mentora', company: 'Laboratoria', period: '2021 – 2023', bullets: ['Guié a 12 estudiantes.'] }],
+  languages: ['Español (nativo)', 'Inglés (avanzado)'],
+  education: [{ title: 'Ingeniería Civil en Computación', institution: 'Universidad de Chile', period: '2014 – 2019', location: 'Santiago' }],
+};
+
+function documentXml(buf: Uint8Array): string {
+  return strFromU8(unzipSync(buf)['word/document.xml']);
+}
+
+describe('plantilla Harvard', () => {
+  it('Harvard simple: secciones en orden, nombre en mayúsculas, Times New Roman y carta', async () => {
+    const tmp = tempDir();
+    try {
+      const out = await exportCvDocx(HARVARD_CV, tmp.file('h.docx'), null, 'harvard');
+      const text = (await importCvFile(out)).raw_text ?? '';
+      const order = ['ANA PÉREZ', 'PERFIL', 'EDUCACIÓN', 'Universidad de Chile', 'Ingeniería Civil', 'EXPERIENCIA', 'Andes Fintech', 'Desarrolladora Backend', 'Diseñé APIs', 'LIDERAZGO Y ACTIVIDADES', 'Laboratoria', 'HABILIDADES E IDIOMAS', 'Habilidades:', 'Idiomas:'];
+      let pos = -1;
+      for (const t of order) {
+        const at = text.indexOf(t, pos + 1);
+        assert.ok(at > pos, `«${t}» fuera de orden o ausente`);
+        pos = at;
+      }
+      assert.match(text, /Santiago • ana@example\.cl • \+56 9 1234 5678/);
+      const xml = documentXml(await readFile(out));
+      const styles = strFromU8(unzipSync(await readFile(out))['word/styles.xml']);
+      assert.match(styles, /Times New Roman/);
+      assert.match(xml, /w:pgSz w:w="12240" w:h="15840"/);
+      assert.match(xml, /w:tab w:val="right"/); // fechas y ciudad alineadas a la derecha
+      assert.match(xml, /<w:i\/>/); // cargo en cursiva
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it('por defecto rellena la plantilla oficial de Harvard 2025 sin dejar textos de ejemplo', async () => {
+    const tmp = tempDir();
+    try {
+      const out = await exportCvDocx(HARVARD_CV, tmp.file('oficial.docx'));
+      const text = (await importCvFile(out)).raw_text ?? '';
+      const order = ['Ana Pérez', 'Perfil', 'Educación', 'Universidad de Chile', 'Ingeniería Civil', 'Experiencia', 'Andes Fintech', 'Desarrolladora Backend', 'Diseñé APIs', 'Reduje la latencia', 'Liderazgo y actividades', 'Laboratoria', 'Mentora', 'Guié a 12', 'Habilidades e idiomas', 'Técnicas:', 'Idiomas:'];
+      let pos = -1;
+      for (const t of order) {
+        const at = text.indexOf(t, pos + 1);
+        assert.ok(at > pos, `«${t}» fuera de orden o ausente`);
+        pos = at;
+      }
+      assert.match(text, /Santiago • ana@example\.cl • \+56 9 1234 5678/);
+      for (const ph of ['Firstname', '[Note', 'Harvard University', 'Organization', 'Position Title', 'Study Abroad', 'High School', 'City, State', 'Month Year', 'youremail', 'Interests', 'Laboratory']) {
+        assert.ok(!text.includes(ph), `queda el texto de ejemplo «${ph}»`);
+      }
+      const zip = unzipSync(await readFile(out));
+      const xml = strFromU8(zip['word/document.xml']);
+      assert.match(strFromU8(zip['word/styles.xml']), /Calibri/);
+      assert.match(strFromU8(zip['word/numbering.xml']), /<w:num w:numId="1"/);
+      assert.match(xml, /<v:line/, 'se conserva la línea bajo el nombre');
+      assert.match(xml, /w:tab w:val="right"/);
+      assert.equal((xml.match(/<w:numPr>/g) ?? []).length, 3, 'una viñeta por logro');
+      assert.equal((xml.match(/<w:sectPr[ >]/g) ?? []).length, 1);
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it('se puede elegir la plantilla moderna y un CV vacío no falla', async () => {
+    assert.ok(buildCvDocument(emptyCvProfileData()));
+    const tmp = tempDir();
+    try {
+      const text = (await importCvFile(await exportCvDocx(BASE, tmp.file('m.docx'), null, 'moderna'))).raw_text ?? '';
+      assert.match(text, /Resumen profesional/);
+      assert.ok(!text.includes('PERFIL'));
+      const vacio = await importCvFile(await exportCvDocx(emptyCvProfileData(), tmp.file('vacio.docx')));
+      assert.ok(!(vacio.raw_text ?? '').includes('Firstname'));
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it('flujo sin red: CV importado → adaptación mock → .docx Harvard reimportable', async () => {
+    const tmp = tempDir();
+    try {
+      const base = parseCvText(`${CV_TEXT}
+
+Liderazgo y actividades
+Mentora — Laboratoria (2021 - 2023)
+- Guié a 12 estudiantes.
+
+Idiomas
+Español, Inglés`);
+      assert.deepEqual(base.languages, ['Español', 'Inglés']);
+      assert.equal(base.activities?.[0].company, 'Laboratoria');
+      const { proposal } = mockTailorOutcome(base, { title: 'Backend Rust', company: 'X' });
+      const back = await importCvFile(await exportCvDocx(base, tmp.file('a.docx'), proposal));
+      assert.equal(back.email, base.email);
+      assert.equal(back.experience.length > 0, true);
+      assert.deepEqual(back.languages, undefined, 'idiomas van en la línea «Idiomas:» de Habilidades');
+      assert.match(back.raw_text ?? '', /Laboratoria[\s\S]*Guié a 12 estudiantes/);
+      assert.match(back.raw_text ?? '', /Idiomas: Español, Inglés/);
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it('coerceCvData conserva actividades, idiomas y ciudades', () => {
+    const d = coerceCvData(JSON.parse(JSON.stringify(HARVARD_CV)));
+    assert.equal(d.experience[0].location, 'Santiago');
+    assert.equal(d.education[0].location, 'Santiago');
+    assert.deepEqual(d.languages, HARVARD_CV.languages);
+    assert.equal(d.activities?.[0].company, 'Laboratoria');
   });
 });

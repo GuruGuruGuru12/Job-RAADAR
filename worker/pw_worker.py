@@ -261,6 +261,13 @@ async (id) => {
 """
 
 
+def _named(v):
+    """tipoTrabajo llega como texto («Full-time») o como objeto {nombre: ...}."""
+    if isinstance(v, dict):
+        v = v.get("nombre")
+    return clean_ws(v) if isinstance(v, str) else ""
+
+
 def _laborum_item_to_job(portal, item):
     ident = str(item.get("id") or "").strip()
     title = clean_ws(item.get("titulo"))
@@ -277,6 +284,7 @@ def _laborum_item_to_job(portal, item):
         "company": company,
         "location": clean_ws(item.get("localizacion")),
         "portal_modality": modality,
+        "portal_schedule": _named(item.get("tipoTrabajo")) or None,
         "salary_raw": None,
         "description": html_to_text(item.get("detalle") or ""),
         "published_at": parse_dmy(item.get("fechaPublicacion") or item.get("fechaHoraPublicacion")),
@@ -318,6 +326,9 @@ def _apply_laborum_detail(job, payload):
         mod = clean_ws(mod.get("nombre"))
     if mod:
         job["portal_modality"] = clean_ws(mod)
+    sched = _named(aviso.get("tipoTrabajo"))
+    if sched:
+        job["portal_schedule"] = sched
     desc = html_to_text(aviso.get("descripcion") or "")
     if not desc:
         desc = html_to_text(aviso.get("descripcionSimple") or "")

@@ -11,8 +11,11 @@ import type {
   RawJob,
   TailoredCv,
   VerifiedModality,
+  Contract,
+  Schedule,
 } from './types.ts';
-import { VERIFIED_MODALITIES } from './types.ts';
+import { CONTRACTS, SCHEDULES, VERIFIED_MODALITIES } from './types.ts';
+import { detectWorkTerms } from './schedule.ts';
 import { detectMonthlyClp, jobFingerprint, jobHash, normalizeRawJob } from './filters.ts';
 import { nowIso } from './util.ts';
 
@@ -35,6 +38,10 @@ CREATE TABLE IF NOT EXISTS jobs (
   modality_confidence REAL,
   salary_text TEXT,
   salary_min INTEGER,
+  schedule TEXT NOT NULL DEFAULT 'unknown',
+  schedule_inferred INTEGER NOT NULL DEFAULT 0,
+  weekly_hours REAL,
+  contract TEXT NOT NULL DEFAULT 'unknown',
   description TEXT NOT NULL DEFAULT '',
   tags TEXT NOT NULL DEFAULT '[]',
   published_at TEXT,
@@ -102,6 +109,10 @@ function rowToJob(r: Row): Job {
     modality_confidence: r.modality_confidence === null || r.modality_confidence === undefined ? null : Number(r.modality_confidence),
     salary_text: (r.salary_text as string | null) ?? null,
     salary_min: r.salary_min === null || r.salary_min === undefined ? null : Number(r.salary_min),
+    schedule: SCHEDULES.includes(r.schedule as Schedule) ? (r.schedule as Schedule) : 'unknown',
+    schedule_inferred: Number(r.schedule_inferred) === 1,
+    weekly_hours: r.weekly_hours === null || r.weekly_hours === undefined ? null : Number(r.weekly_hours),
+    contract: CONTRACTS.includes(r.contract as Contract) ? (r.contract as Contract) : 'unknown',
     description: String(r.description ?? ''),
     tags: parseJsonArray(r.tags),
     published_at: (r.published_at as string | null) ?? null,
@@ -187,6 +198,34 @@ export class Database {
       // sin tabla previa
     }
     this.db.exec(SCHEMA);
+    this.addWorkTermColumns();
+  }
+
+  /** Bases anteriores: agrega jornada/horas/contrato y los deduce de lo ya guardado. */
+  private addWorkTermColumns(): void {
+    const names = new Set((this.db.prepare(`PRAGMA table_info(jobs)`).all() as Row[]).map((c) => String(c.name)));
+    const add: [string, string][] = [
+      ['schedule', `TEXT NOT NULL DEFAULT 'unknown'`],
+      ['schedule_inferred', 'INTEGER NOT NULL DEFAULT 0'],
+      ['weekly_hours', 'REAL'],
+      ['contract', `TEXT NOT NULL DEFAULT 'unknown'`],
+    ].filter(([n]) => !names.has(n)) as [string, string][];
+    if (add.length === 0) return;
+    this.db.exec('BEGIN');
+    try {
+      for (const [n, def] of add) this.db.exec(`ALTER TABLE jobs ADD COLUMN ${n} ${def}`);
+      const upd = this.db.prepare(
+        'UPDATE jobs SET schedule = ?, schedule_inferred = ?, weekly_hours = ?, contract = ? WHERE id = ?',
+      );
+      for (const r of this.db.prepare('SELECT id, title, description, tags FROM jobs').all() as Row[]) {
+        const t = detectWorkTerms({ title: String(r.title), description: String(r.description ?? ''), tags: parseJsonArray(r.tags) });
+        upd.run(t.schedule, t.schedule_inferred ? 1 : 0, t.weekly_hours, t.contract, Number(r.id));
+      }
+      this.db.exec('COMMIT');
+    } catch (e) {
+      this.db.exec('ROLLBACK');
+      throw e;
+    }
   }
 
   close(): void {
@@ -226,6 +265,7 @@ export class Database {
     const fp = jobFingerprint(raw.title, raw.company, raw.location);
     const now = nowIso();
     const detectedSalary = detectMonthlyClp(raw.salary_text) ?? detectMonthlyClp(raw.description);
+    const terms = detectWorkTerms(raw);
     const existing = this.db
       .prepare('SELECT * FROM jobs WHERE hash = ? OR (fingerprint = ? AND fingerprint <> \'\') ORDER BY id LIMIT 1')
       .get(hash, fp) as Row | undefined;
@@ -256,14 +296,33 @@ export class Database {
           now,
           id,
         );
+      // La jornada nueva reemplaza a la guardada si esta falta o era inferida y la nueva viene del portal.
+      const oldSchedule = String(existing.schedule ?? 'unknown');
+      const takeSchedule =
+        terms.schedule !== 'unknown' &&
+        (oldSchedule === 'unknown' || (Number(existing.schedule_inferred) === 1 && !terms.schedule_inferred));
+      this.db
+        .prepare(
+          `UPDATE jobs SET schedule = ?, schedule_inferred = ?, weekly_hours = COALESCE(weekly_hours, ?),
+             contract = CASE WHEN contract = 'unknown' THEN ? ELSE contract END
+           WHERE id = ?`,
+        )
+        .run(
+          takeSchedule ? terms.schedule : oldSchedule,
+          takeSchedule ? (terms.schedule_inferred ? 1 : 0) : Number(existing.schedule_inferred ?? 0),
+          terms.weekly_hours,
+          terms.contract,
+          id,
+        );
       return { status: 'merged', id };
     }
 
     const res = this.db
       .prepare(
         `INSERT INTO jobs (portal, external_id, url, title, company, location, modality_raw, salary_text,
-            salary_min, description, tags, published_at, scraped_at, hash, fingerprint, eval_status)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+            salary_min, schedule, schedule_inferred, weekly_hours, contract,
+            description, tags, published_at, scraped_at, hash, fingerprint, eval_status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
       )
       .run(
         raw.portal,
@@ -275,6 +334,10 @@ export class Database {
         raw.modality_raw ?? null,
         raw.salary_text ?? null,
         detectedSalary,
+        terms.schedule,
+        terms.schedule_inferred ? 1 : 0,
+        terms.weekly_hours,
+        terms.contract,
         raw.description ?? '',
         JSON.stringify(raw.tags ?? []),
         raw.published_at ?? null,

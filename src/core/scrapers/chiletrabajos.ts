@@ -52,6 +52,12 @@ export function parseChiletrabajosSearch(html: string, now?: Date): RawJob[] {
 }
 
 /** Descripción del detalle: el hijo directo de `div.p-x-3` con más texto (sin botones). */
+/** Botón del detalle con el ícono de maletín: «Full-time», «Part-time», «Por turnos»… */
+export function parseChiletrabajosSchedule(html: string): string | null {
+  const $ = cheerio.load(html);
+  return cleanWs($('.botones-desc span.btn').has('i.fa-suitcase').first().text()) || null;
+}
+
 export function parseChiletrabajosDetail(html: string): string {
   const $ = cheerio.load(html);
   const px = $('#detalle-oferta .job-item.detalle div.p-x-3').first();
@@ -84,7 +90,9 @@ export const chiletrabajosPortal: Portal = {
         return parseChiletrabajosSearch(await get(`${BASE}/encuentra-un-empleo?2=${encodeURIComponent(kw)}`));
       },
       async detail(job) {
-        job.description = parseChiletrabajosDetail(await get(job.url));
+        const html = await get(job.url);
+        job.description = parseChiletrabajosDetail(html);
+        job.schedule_raw = parseChiletrabajosSchedule(html);
       },
     });
   },

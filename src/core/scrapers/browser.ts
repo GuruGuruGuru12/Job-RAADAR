@@ -56,6 +56,7 @@ export function parseWorkerOutput(portal: string, stdout: string): { jobs: RawJo
       company: companyOrDefault(raw.company),
       location: cleanWs(raw.location) || null,
       modality_raw: cleanWs(raw.portal_modality) || null,
+      schedule_raw: cleanWs(raw.portal_schedule) || null,
       salary_text: cleanWs(raw.salary_raw) || null,
       description: typeof raw.description === 'string' ? raw.description.trim() : '',
       published_at: spanishDateToIso(raw.published_at),

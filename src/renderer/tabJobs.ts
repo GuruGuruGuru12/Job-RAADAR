@@ -1,12 +1,24 @@
 //! Pestaña 2 · Ofertas: lista filtrable con insignias de modalidad verificada y detalle del análisis.
 
 import type { Job, VerifiedModality } from '../core/types.ts';
-import { MODALITY_BADGE } from '../core/types.ts';
+import { CONTRACT_LABEL, MODALITY_BADGE, SCHEDULE_LABEL } from '../core/types.ts';
 import type { AppContext, JobsModalityChip, JobsSort, JobsTabController } from './context.ts';
 import { debounce, errorText, esc, fmtClp, fmtDate, fmtDateTime, qs, qsa } from './ui.ts';
 
 function fold(s: string): string {
   return (s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+/** Insignia de jornada/horas/contrato; vacía si el aviso no trae ninguno de esos datos. */
+function termsBadge(j: Job): string {
+  const parts = [
+    j.schedule !== 'unknown' ? SCHEDULE_LABEL[j.schedule] : '',
+    j.weekly_hours !== null ? `${j.weekly_hours} h/sem` : '',
+    j.contract !== 'unknown' ? CONTRACT_LABEL[j.contract] : '',
+  ].filter(Boolean);
+  if (parts.length === 0) return '';
+  const title = j.schedule_inferred ? 'Jornada deducida del texto del aviso' : 'Jornada informada por el portal';
+  return `<span class="badge badge--pending" title="${title}">${esc((j.schedule_inferred ? '≈ ' : '') + parts.join(' · '))}</span>`;
 }
 
 function badgeClass(m: VerifiedModality | null): string {
@@ -163,6 +175,7 @@ export function mountJobsTab(root: HTMLElement, ctx: AppContext): JobsTabControl
           <span class="job-company">${esc(j.company)}${j.location ? ` · ${esc(j.location)}` : ''}</span>
           <span class="job-card-bottom">
             <span class="job-portal">${esc(j.portal)}</span>
+            ${termsBadge(j)}
             ${j.salary_text || j.salary_min ? `<span class="job-salary">${esc(j.salary_text ?? fmtClp(j.salary_min))}</span>` : ''}
             <span class="job-date">${esc(j.published_at ? fmtDate(j.published_at) : fmtDate(j.scraped_at))}</span>
           </span>

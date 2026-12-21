@@ -74,7 +74,13 @@ export async function httpJson(url: string, opts: HttpJsonOptions = {}): Promise
     });
   } catch (e) {
     const reason = signal.aborted ? (signal.reason as Error | undefined)?.message : undefined;
-    const msg = reason ?? (e instanceof Error ? e.message : String(e));
+    let msg = reason ?? (e instanceof Error ? e.message : String(e));
+    // Node solo dice «fetch failed»; la causa real (ECONNREFUSED, ENOTFOUND…) viene en e.cause.
+    const code = (e as { cause?: { code?: string } })?.cause?.code;
+    if (!reason && code) msg += ` (${code})`;
+    if (!reason && code === 'ECONNREFUSED' && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(url)) {
+      msg += ' — no hay ningún servidor escuchando en esa dirección; ¿está iniciado el servidor local (p. ej. FreeLLMAPI)?';
+    }
     throw new Error(`No se pudo conectar con ${hostOf(url)}: ${msg}`);
   } finally {
     cancel();

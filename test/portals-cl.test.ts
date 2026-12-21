@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { mapBneItem, bnePortal } from '../src/core/scrapers/bne.ts';
-import { laborumPortal, parseWorkerOutput, runWorker } from '../src/core/scrapers/browser.ts';
+import { laborumPortal, parseWorkerOutput, pythonCandidates, runWorker } from '../src/core/scrapers/browser.ts';
 import { chiletrabajosPortal, parseChiletrabajosDetail, parseChiletrabajosSearch } from '../src/core/scrapers/chiletrabajos.ts';
 import { applyComputrabajoDetail, parseComputrabajoSearch } from '../src/core/scrapers/computrabajo.ts';
 import {
@@ -217,6 +217,23 @@ describe('LinkedIn', () => {
 });
 
 describe('worker Playwright (Laborum/Bumeran/Indeed)', () => {
+  it('en Windows prefiere el lanzador py -3 antes que python del PATH; CLJR_PYTHON manda', () => {
+    assert.deepEqual(pythonCandidates({}, 'win32'), [['py', ['-3']], ['python', []]]);
+    assert.deepEqual(pythonCandidates({}, 'linux'), [['python3', []]]);
+    assert.deepEqual(pythonCandidates({ CLJR_PYTHON: 'C:/py/python.exe' }, 'win32'), [['C:/py/python.exe', []]]);
+  });
+
+  it('si el intérprete no existe, el error lo dice y sugiere CLJR_PYTHON', async () => {
+    const prev = process.env.CLJR_PYTHON;
+    process.env.CLJR_PYTHON = 'no-existe-python-xyz';
+    try {
+      await assert.rejects(runWorker('laborum', 'x', 3), /no se pudo iniciar Python \(no-existe-python-xyz\).*CLJR_PYTHON/);
+    } finally {
+      if (prev === undefined) delete process.env.CLJR_PYTHON;
+      else process.env.CLJR_PYTHON = prev;
+    }
+  });
+
   it('convierte la línea JSON del worker', () => {
     const line = JSON.stringify({
       portal: 'laborum',

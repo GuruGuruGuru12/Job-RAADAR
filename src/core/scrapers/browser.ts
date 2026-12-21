@@ -27,8 +27,14 @@ export function workerScriptPath(): string {
   return candidates.find((p) => existsSync(p)) ?? candidates[0];
 }
 
-function pythonCommand(): string {
-  return process.env.CLJR_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+/** Intérpretes a probar en orden. En Windows `python` del PATH suele ser otro
+ *  (Inkscape, tienda de Microsoft), así que se prefiere el lanzador oficial `py -3`. */
+export function pythonCandidates(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+): [string, string[]][] {
+  if (env.CLJR_PYTHON) return [[env.CLJR_PYTHON, []]];
+  return platform === 'win32' ? [['py', ['-3']], ['python', []]] : [['python3', []]];
 }
 
 /** Toma la última línea JSON de stdout del worker y la convierte a RawJob. */
@@ -67,8 +73,23 @@ export function runWorker(
 ): Promise<string> {
   const script = workerScriptPath();
   if (!existsSync(script)) return Promise.reject(new Error(`no se encontró el worker en ${script}`));
+  const args = [script, '--portal', portal, '--query', query, '--max', String(max)];
+  const tryAt = (i: number): Promise<string> =>
+    spawnWorker(portal, pythonCandidates()[i], args, opts).catch((e: Error & { notFound?: boolean }) => {
+      if (e.notFound && i + 1 < pythonCandidates().length) return tryAt(i + 1);
+      throw e;
+    });
+  return tryAt(0);
+}
+
+function spawnWorker(
+  portal: string,
+  [cmd, pre]: [string, string[]],
+  args: string[],
+  opts: { signal?: AbortSignal; timeoutMs?: number; log?: (l: string) => void },
+): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(pythonCommand(), [script, '--portal', portal, '--query', query, '--max', String(max)], {
+    const child = spawn(cmd, [...pre, ...args], {
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,
     });
@@ -96,7 +117,15 @@ export function runWorker(
       err += d;
       for (const l of d.split(/\r?\n/)) if (l.trim()) opts.log?.(`[${portal}/worker] ${l.trim()}`);
     });
-    child.on('error', (e) => finish(() => reject(new Error(`no se pudo iniciar Python (${pythonCommand()}): ${e.message}`))));
+    child.on('error', (e: NodeJS.ErrnoException) =>
+      finish(() =>
+        reject(
+          Object.assign(new Error(`no se pudo iniciar Python (${cmd}): ${e.message}; define CLJR_PYTHON`), {
+            notFound: e.code === 'ENOENT',
+          }),
+        ),
+      ),
+    );
     child.on('close', (code) =>
       finish(() => {
         if (out.trim()) resolve(out);

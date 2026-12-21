@@ -46,7 +46,7 @@ import type {
   SearchToolId,
   TailoredCv,
 } from '../core/types.ts';
-import { ScanSummary as Summary, normalizeFilters } from '../core/types.ts';
+import { ScanSummary as Summary, normalizeFilters, toCvTemplate } from '../core/types.ts';
 import { errorMessage, nowIso } from '../core/util.ts';
 import type { KeyInfo, KeyVault } from './secrets.ts';
 import type {
@@ -590,7 +590,7 @@ export class AppService {
     if (!outPath) return { saved: false, canceled: true };
     try {
       if (format === 'txt') await exportCvText(profile.data, outPath, tailored.data);
-      else await exportCvDocx(profile.data, outPath, tailored.data, input.template === 'moderna' ? 'moderna' : 'harvard');
+      else await exportCvDocx(profile.data, outPath, tailored.data, toCvTemplate(input.template));
       this.db.setTailoredFilePath(tailored.id, outPath);
       return { saved: true, path: outPath };
     } catch (e) {

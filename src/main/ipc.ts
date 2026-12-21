@@ -15,6 +15,7 @@ import type {
   TestSearchInput,
 } from '../shared/api.ts';
 import type { ProviderId, ScanEvent, SearchFilters } from '../core/types.ts';
+import { toCvTemplate } from '../core/types.ts';
 import type { AppService } from './service.ts';
 
 function isHttpUrl(raw: unknown): raw is string {
@@ -109,7 +110,7 @@ export function registerIpc(service: AppService, getWindow: () => BrowserWindow 
     service.exportTailoredCv({
       tailoredId: Number(input?.tailoredId),
       format: input?.format === 'txt' ? 'txt' : 'docx',
-      template: input?.template === 'moderna' ? 'moderna' : 'harvard',
+      template: toCvTemplate(input?.template),
     }),
   );
   ipcMain.handle(IPC.cvDeleteTailored, (_ev, id: number) => service.deleteTailoredCv(Number(id)));

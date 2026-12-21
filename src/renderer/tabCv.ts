@@ -2,7 +2,7 @@
 //! y exportación a .docx o .txt.
 
 import type { CvExperience, CvProfile, CvProfileData, CvProposalData, CvTemplate, Job } from '../core/types.ts';
-import { MODALITY_BADGE } from '../core/types.ts';
+import { MODALITY_BADGE, toCvTemplate } from '../core/types.ts';
 import type { AppContext, CvTabController } from './context.ts';
 import { errorText, esc, fmtDate, fmtDateTime, qs, truncate } from './ui.ts';
 
@@ -302,7 +302,7 @@ export function mountCvTab(root: HTMLElement, ctx: AppContext): CvTabController 
   }
 
   // Plantilla del .docx elegida en esta sesión (Harvard por defecto).
-  let docxTemplate: CvTemplate = 'harvard';
+  let docxTemplate: CvTemplate = 'harvard2025';
 
   function renderOutput(): void {
     const tailored = state.cv.tailored.find((t) => t.id === state.cv.tailoredId) ?? null;
@@ -320,7 +320,8 @@ export function mountCvTab(root: HTMLElement, ctx: AppContext): CvTabController 
     const actions = `<div class="cv-actions">
       <label class="cv-template">Plantilla
         <select data-role="template">
-          <option value="harvard"${docxTemplate === 'harvard' ? ' selected' : ''}>Harvard (por defecto)</option>
+          <option value="harvard2025"${docxTemplate === 'harvard2025' ? ' selected' : ''}>Harvard oficial 2025 (por defecto)</option>
+          <option value="harvard"${docxTemplate === 'harvard' ? ' selected' : ''}>Harvard simple</option>
           <option value="moderna"${docxTemplate === 'moderna' ? ' selected' : ''}>Moderna (con color)</option>
         </select>
       </label>
@@ -451,7 +452,7 @@ export function mountCvTab(root: HTMLElement, ctx: AppContext): CvTabController 
 
   el.output.addEventListener('change', (ev) => {
     const sel = ev.target as HTMLSelectElement;
-    if (sel.dataset.role === 'template') docxTemplate = sel.value === 'moderna' ? 'moderna' : 'harvard';
+    if (sel.dataset.role === 'template') docxTemplate = toCvTemplate(sel.value);
   });
 
   el.output.addEventListener('click', (ev) => {

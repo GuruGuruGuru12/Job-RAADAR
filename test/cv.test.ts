@@ -390,10 +390,10 @@ function documentXml(buf: Uint8Array): string {
 }
 
 describe('plantilla Harvard', () => {
-  it('es la plantilla por defecto: secciones en orden, nombre en mayúsculas, Times New Roman y carta', async () => {
+  it('Harvard simple: secciones en orden, nombre en mayúsculas, Times New Roman y carta', async () => {
     const tmp = tempDir();
     try {
-      const out = await exportCvDocx(HARVARD_CV, tmp.file('h.docx'));
+      const out = await exportCvDocx(HARVARD_CV, tmp.file('h.docx'), null, 'harvard');
       const text = (await importCvFile(out)).raw_text ?? '';
       const order = ['ANA PÉREZ', 'PERFIL', 'EDUCACIÓN', 'Universidad de Chile', 'Ingeniería Civil', 'EXPERIENCIA', 'Andes Fintech', 'Desarrolladora Backend', 'Diseñé APIs', 'LIDERAZGO Y ACTIVIDADES', 'Laboratoria', 'HABILIDADES E IDIOMAS', 'Habilidades:', 'Idiomas:'];
       let pos = -1;
@@ -414,6 +414,35 @@ describe('plantilla Harvard', () => {
     }
   });
 
+  it('por defecto rellena la plantilla oficial de Harvard 2025 sin dejar textos de ejemplo', async () => {
+    const tmp = tempDir();
+    try {
+      const out = await exportCvDocx(HARVARD_CV, tmp.file('oficial.docx'));
+      const text = (await importCvFile(out)).raw_text ?? '';
+      const order = ['Ana Pérez', 'Perfil', 'Educación', 'Universidad de Chile', 'Ingeniería Civil', 'Experiencia', 'Andes Fintech', 'Desarrolladora Backend', 'Diseñé APIs', 'Reduje la latencia', 'Liderazgo y actividades', 'Laboratoria', 'Mentora', 'Guié a 12', 'Habilidades e idiomas', 'Técnicas:', 'Idiomas:'];
+      let pos = -1;
+      for (const t of order) {
+        const at = text.indexOf(t, pos + 1);
+        assert.ok(at > pos, `«${t}» fuera de orden o ausente`);
+        pos = at;
+      }
+      assert.match(text, /Santiago • ana@example\.cl • \+56 9 1234 5678/);
+      for (const ph of ['Firstname', '[Note', 'Harvard University', 'Organization', 'Position Title', 'Study Abroad', 'High School', 'City, State', 'Month Year', 'youremail', 'Interests', 'Laboratory']) {
+        assert.ok(!text.includes(ph), `queda el texto de ejemplo «${ph}»`);
+      }
+      const zip = unzipSync(await readFile(out));
+      const xml = strFromU8(zip['word/document.xml']);
+      assert.match(strFromU8(zip['word/styles.xml']), /Calibri/);
+      assert.match(strFromU8(zip['word/numbering.xml']), /<w:num w:numId="1"/);
+      assert.match(xml, /<v:line/, 'se conserva la línea bajo el nombre');
+      assert.match(xml, /w:tab w:val="right"/);
+      assert.equal((xml.match(/<w:numPr>/g) ?? []).length, 3, 'una viñeta por logro');
+      assert.equal((xml.match(/<w:sectPr[ >]/g) ?? []).length, 1);
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
   it('se puede elegir la plantilla moderna y un CV vacío no falla', async () => {
     assert.ok(buildCvDocument(emptyCvProfileData()));
     const tmp = tempDir();
@@ -421,6 +450,8 @@ describe('plantilla Harvard', () => {
       const text = (await importCvFile(await exportCvDocx(BASE, tmp.file('m.docx'), null, 'moderna'))).raw_text ?? '';
       assert.match(text, /Resumen profesional/);
       assert.ok(!text.includes('PERFIL'));
+      const vacio = await importCvFile(await exportCvDocx(emptyCvProfileData(), tmp.file('vacio.docx')));
+      assert.ok(!(vacio.raw_text ?? '').includes('Firstname'));
     } finally {
       tmp.cleanup();
     }

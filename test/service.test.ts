@@ -1635,7 +1635,7 @@ describe('AppService · exportar CV adaptado', () => {
       assert.ok(!texto.includes('no debe aparecer'), 'no se agregan puestos que no están en el CV base');
       assert.ok(!texto.includes('nota interna'), 'las notas de la IA no van al CV');
       // Habilidades: solo las del CV base, reordenadas; Kubernetes no se agrega.
-      assert.match(texto, /Habilidades: Git, Rust, SQL/);
+      assert.match(texto, /Técnicas: Git, Rust, SQL/);
       assert.ok(!texto.includes('Kubernetes'));
 
       // El CV base guardado no cambió.

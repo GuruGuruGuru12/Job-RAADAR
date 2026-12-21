@@ -290,8 +290,13 @@ export interface CvProfile {
   updated_at: string;
 }
 
-/** Diseño del .docx exportado: `harvard` (por defecto, una columna sobria) o `moderna` (con color). */
-export type CvTemplate = 'harvard' | 'moderna';
+/** Diseño del .docx exportado: `harvard2025` (plantilla oficial, por defecto), `harvard` (simple) o `moderna` (con color). */
+export type CvTemplate = 'harvard2025' | 'harvard' | 'moderna';
+export const CV_TEMPLATES: readonly CvTemplate[] = ['harvard2025', 'harvard', 'moderna'];
+/** Valor recibido por IPC → plantilla válida (por defecto la oficial de Harvard). */
+export function toCvTemplate(v: unknown): CvTemplate {
+  return CV_TEMPLATES.includes(v as CvTemplate) ? (v as CvTemplate) : 'harvard2025';
+}
 
 /** Propuesta de adaptación del CV a una oferta concreta. */
 export interface CvProposalData {

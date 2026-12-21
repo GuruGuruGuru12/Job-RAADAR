@@ -9,6 +9,9 @@ files:
   - dist/**/*
   - package.json
   - "!**/*.map"
+extraResources:
+  - from: assets/cv
+    to: cv
 extraMetadata:
   main: dist/main/main.js
 linux:

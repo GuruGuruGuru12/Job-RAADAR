@@ -18,6 +18,7 @@ import type { CvExperience, CvProfileData, CvProposalData, CvTemplate } from '..
 import { emptyCvProfileData } from '../types.ts';
 import { parseCvText } from './text.ts';
 import { applyProposal } from './merge.ts';
+import { exportHarvardTemplateBuffer } from './harvardTemplate.ts';
 
 /** Lee un CV en .docx (vía mammoth), .txt o .md y lo estructura. */
 export async function importCvFile(filePath: string): Promise<CvProfileData> {
@@ -150,7 +151,7 @@ export function buildHarvardDocument(d: CvProfileData): Document {
 export function buildCvDocument(
   base: CvProfileData,
   proposal?: CvProposalData | null,
-  template: CvTemplate = 'harvard',
+  template: Exclude<CvTemplate, 'harvard2025'> = 'harvard',
 ): Document {
   const d = proposal ? applyProposal(base, proposal) : base;
   if (template === 'harvard') return buildHarvardDocument(d);
@@ -263,10 +264,12 @@ export async function exportCvDocx(
   base: CvProfileData,
   outPath: string,
   proposal?: CvProposalData | null,
-  template: CvTemplate = 'harvard',
+  template: CvTemplate = 'harvard2025',
 ): Promise<string> {
-  const doc = buildCvDocument(base, proposal, template);
-  const buffer = await Packer.toBuffer(doc);
+  const buffer =
+    template === 'harvard2025'
+      ? exportHarvardTemplateBuffer(proposal ? applyProposal(base, proposal) : base)
+      : await Packer.toBuffer(buildCvDocument(base, proposal, template));
   await writeFile(outPath, buffer);
   return outPath;
 }

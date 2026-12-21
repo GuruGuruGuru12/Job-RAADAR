@@ -1,0 +1,35 @@
+{
+  "name": "cl-job-radar",
+  "productName": "cl-job-radar",
+  "version": "2.0.0",
+  "description": "Radar de ofertas de empleo en Chile con verificación de remoto real y evaluación con agentes de IA (FreeLLMAPI, OpenAI, Anthropic, Gemini, xAI, Perplexity, OpenRouter…).",
+  "author": "Job-RAADAR",
+  "license": "MIT",
+  "private": true,
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "start": "npm run build && electron .",
+    "cli": "node dist/cli/index.js",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:linux": "npm run build && electron-builder --linux"
+  },
+  "dependencies": {
+    "docx": "^9.18.0",
+    "mammoth": "^1.13.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@types/node": "^24.0.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0"
+  }
+}

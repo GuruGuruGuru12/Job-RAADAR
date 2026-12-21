@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>cl-job-radar</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".3" />
+            <circle cx="18" cy="18" r="9" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".5" />
+            <path d="M18 18 L30.8 9.2 A15 15 0 0 0 18 3 Z" fill="currentColor" opacity=".3" />
+            <path d="M18 18 L18 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="18" cy="18" r="2.3" fill="currentColor" />
+            <circle cx="26.4" cy="22.6" r="1.9" fill="currentColor" />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">cl-job-radar</span>
+            <span class="brand-sub" id="brand-version">v2.0.0</span>
+          </div>
+        </div>
+
+        <nav class="tabs" role="tablist" aria-label="Secciones">
+          <button type="button" class="tab-btn is-active" id="tabbtn-search" data-tab="search" role="tab" aria-selected="true" aria-controls="tab-search">
+            <span>Búsqueda</span>
+          </button>
+          <button type="button" class="tab-btn" id="tabbtn-jobs" data-tab="jobs" role="tab" aria-selected="false" aria-controls="tab-jobs" tabindex="-1">
+            <span>Ofertas</span><span class="tab-count" id="count-jobs">0</span>
+          </button>
+          <button type="button" class="tab-btn" id="tabbtn-cv" data-tab="cv" role="tab" aria-selected="false" aria-controls="tab-cv" tabindex="-1">
+            <span>CV</span><span class="tab-count" id="count-cv"></span>
+          </button>
+        </nav>
+
+        <div class="top-status" id="top-status" title="Base de datos local">
+          <span class="led" id="top-led" aria-hidden="true"></span>
+          <span id="top-status-text">Listo</span>
+        </div>
+      </header>
+
+      <main id="view" class="view">
+        <section id="tab-search" class="tab" data-tab="search" role="tabpanel" aria-labelledby="tabbtn-search">
+          <p class="boot">Abriendo la base de datos…</p>
+        </section>
+        <section id="tab-jobs" class="tab" data-tab="jobs" role="tabpanel" aria-labelledby="tabbtn-jobs" hidden></section>
+        <section id="tab-cv" class="tab" data-tab="cv" role="tabpanel" aria-labelledby="tabbtn-cv" hidden></section>
+      </main>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+    <script src="main.js"></script>
+  </body>
+</html>

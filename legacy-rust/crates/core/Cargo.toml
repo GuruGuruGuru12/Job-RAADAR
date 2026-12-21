@@ -1,0 +1,19 @@
+[package]
+name = "cl-job-radar-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+regex.workspace = true
+sha2.workspace = true
+strsim.workspace = true
+rusqlite = { version = "0.32", features = ["bundled"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "gzip", "deflate"] }
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+quick-xml = "0.37"
+similar = "2.6"

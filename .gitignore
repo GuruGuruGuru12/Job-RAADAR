@@ -1,0 +1,27 @@
+# Electron / Node
+node_modules/
+dist/
+release/
+cvs_adaptados/
+.DS_Store
+
+# Bases de datos locales
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Rust (legacy)
+legacy-rust/target/
+
+# Archivos pesados o generados
+*.zip
+__pycache__/
+.venv/
+
+# Capturas de investigación (HTML, respuestas, sesiones de los portales)
+research/html/
+research/*.txt
+research/*.json
+research/*.err
+research/*.log

@@ -1,0 +1,20 @@
+[package]
+name = "cl-job-radar"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "cl-job-radar"
+path = "src/main.rs"
+
+[dependencies]
+cl-job-radar-core = { path = "../core" }
+cl-job-radar-scrapers = { path = "../scrapers" }
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+anyhow.workspace = true
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+egui_extras = "0.31"
+rfd = "0.15"

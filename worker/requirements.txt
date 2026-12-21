@@ -1,0 +1,3 @@
+# Worker Playwright de cl-job-radar (Laborum / Bumeran / Indeed)
+# Instalar:  pip install -r worker/requirements.txt && playwright install chromium
+playwright>=1.45
